@@ -1,199 +1,107 @@
-# Cabinet de cardiologie
+# Plateforme multi-cabinets médicaux
 
-Application web de gestion d'un cabinet de cardiologie, développée avec Symfony 7.4. Elle permet de gérer les médecins, les patients, les rendez-vous, les dossiers médicaux et les ordonnances.
+Application web Symfony 7.4 permettant à tout cabinet médical (cardiologie, dermatologie, pédiatrie, dentisterie...) de s'inscrire et de gérer ses médecins, ses rendez-vous, ses dossiers médicaux et ses ordonnances. Les patients trouvent un cabinet dans l'annuaire public et réservent en ligne.
 
-## Objectifs du projet
+Projet universitaire : matière « Développement des applications sécurisées ».
 
-- Faciliter la prise et la gestion des rendez-vous.
-- Permettre aux patients de consulter les informations des médecins.
-- Centraliser les dossiers médicaux et les allergies des patients.
-- Gérer les médicaments et les ordonnances.
-- Assurer la confidentialité et la sécurité des données médicales.
+## Concept
 
-## Technologies utilisées
+1. Un cabinet s'inscrit (informations, logo, justificatif avec numéro d'ordre).
+2. Le super administrateur valide ou refuse le cabinet.
+3. Le cabinet choisit un plan d'abonnement et configure ses médecins, ses médicaments et ses indisponibilités.
+4. Le cabinet apparaît dans l'annuaire public (page `/c/slug`).
+5. Les patients cherchent par spécialité et ville, puis réservent.
+6. Le cabinet tient les dossiers médicaux et délivre des ordonnances.
 
-- PHP 8.2+
-- Symfony 7.4 LTS
-- Doctrine ORM et Doctrine Migrations
-- MySQL / MariaDB
-- Twig
-- Bootstrap
-- JavaScript
-- Chart.js
-- Monolog
+L'application est multi-tenant : une seule base de données, chaque donnée appartient à un cabinet.
 
-## Fonctionnalités principales
+## Rôles et espaces
 
-### Espace patient
+| Rôle | Espace | Description |
+|---|---|---|
+| Visiteur | public | Annuaire, inscription |
+| Patient (`ROLE_PATIENT`) | `/patient` | Compte unique valable pour tous les cabinets |
+| Gérant du cabinet (`ROLE_CABINET`) | `/cabinet` | Gestion du cabinet |
+| Super administrateur (`ROLE_SUPER_ADMIN`) | `/plateforme` | Gestion de la plateforme |
 
-- Inscription et authentification.
-- Consultation et recherche des médecins par nom ou spécialité.
-- Consultation du profil personnel.
-- Prise de rendez-vous selon les disponibilités des médecins.
-- Consultation et annulation des propres rendez-vous, sous réserve de la règle des 24 heures.
-- Consultation du dossier médical et des allergies.
-- Consultation et téléchargement des ordonnances autorisées au format PDF.
+## Règles clés
 
-### Espace administrateur
+- Un cabinet n'est visible et ne reçoit des réservations que si son statut est `VALIDE` et son abonnement `ACTIF`.
+- Un cabinet `SUSPENDU` perd l'accès immédiatement.
+- Un patient a un dossier médical par cabinet.
+- Les quotas du plan d'abonnement (médecins, rendez-vous par mois) sont contrôlés côté serveur.
+- Paiement simulé : aucune donnée de carte n'est stockée.
+- Un rendez-vous est créé `EN_ATTENTE`, puis confirmé par le cabinet. Annulation par le patient possible seulement avant 24 h.
+- Une ordonnance exige un rendez-vous `CONFIRME` ou `TERMINE`, au moins une ligne, et un contrôle des allergies.
 
-- Gestion des médecins et de leurs photos.
-- Gestion des médicaments et de leurs contre-indications.
-- Gestion des indisponibilités des médecins.
-- Gestion des rendez-vous et de leurs statuts.
-- Gestion des patients et activation des comptes.
-- Gestion des dossiers médicaux.
-- Création et gestion des ordonnances et de leurs lignes.
-- Génération des ordonnances PDF.
-- Consultation des statistiques.
+## Technologies
 
-## Architecture fonctionnelle
+PHP 8.2+, Symfony 7.4 LTS, Doctrine ORM et Migrations, MySQL, Twig, Bootstrap, Chart.js, Monolog.
 
-Le projet comprend les entités suivantes :
+## Modèle de données
 
-- User
-- Medecin
-- Indisponibilite
-- RendezVous
-- DossierMedical
-- Medicament
-- Ordonnance
-- LigneOrdonnance
+12 classes et 4 énumérations (voir le dossier `docs`).
 
-Les énumérations utilisées sont :
+- Plateforme : Specialite, Cabinet, PlanAbonnement, Abonnement
+- Réservation : User, Medecin, Indisponibilite, RendezVous
+- Médical : DossierMedical, Medicament, Ordonnance, LigneOrdonnance
+- Énumérations : StatutRendezVous, Allergie, StatutCabinet, StatutAbonnement
 
-- `StatutRendezVous` : `EN_ATTENTE`, `CONFIRME`, `ANNULE`, `TERMINE`.
-- `Allergie` : `PENICILLINE`, `ASPIRINE`, `AINS`, `SULFAMIDES`, `IODE`, `LATEX`, `ARACHIDE`, `LACTOSE`.
+## Équipe (3 binômes)
 
-## Règles de gestion importantes
+| Binôme | Membre | Domaine |
+|---|---|---|
+| A | Zeineb Cheffi | Réservation : User, Medecin, Indisponibilite, RendezVous |
+| B | Koutouf Chaabani | Médical : DossierMedical, Medicament, Ordonnance, LigneOrdonnance |
+| C | Chayma Bouattour | Plateforme : Specialite, Cabinet, PlanAbonnement, Abonnement |
 
-- Un médecin ne peut pas avoir deux rendez-vous qui se chevauchent.
-- Un rendez-vous doit être fixé dans le futur et pendant les horaires d'ouverture.
-- Les indisponibilités du médecin doivent être respectées.
-- La disponibilité est vérifiée côté serveur lors de l'enregistrement.
-- Un nouveau rendez-vous possède initialement le statut `EN_ATTENTE`.
-- Un patient ne peut annuler que ses propres rendez-vous, avec un préavis de 24 heures.
-- Une ordonnance doit contenir au moins une ligne.
-- Une ordonnance doit être associée à un rendez-vous autorisé et confirmé ou terminé.
-- Les allergies et contre-indications doivent être vérifiées avant la validation d'une ordonnance.
-
-## Organisation des équipes
-
-Le développement est réparti entre deux binômes.
-
-### Binôme A – Gestion des rendez-vous
-
-Responsabilités :
-
-- User
-- Medecin
-- Indisponibilite
-- RendezVous
-- Authentification et gestion des rôles.
-- Gestion des médecins et de leurs disponibilités.
-- Réservation et annulation des rendez-vous.
-- Prévention des doubles réservations.
-- Gestion des statuts et statistiques des rendez-vous.
-
-### Binôme B – Gestion médicale
-
-Responsabilités :
-
-- DossierMedical
-- Medicament
-- Ordonnance
-- LigneOrdonnance
-- Gestion des dossiers médicaux.
-- Gestion des médicaments et contre-indications.
-- Gestion des ordonnances et génération PDF.
-- Vérification des allergies avec `VerificateurAllergies`.
-- Protection des données médicales et journalisation.
-
-**Important :** l'entité `User` appartient au Binôme A. Toute modification par le Binôme B doit être discutée et validée au préalable.
-
-## Installation du projet
-
-### Prérequis
-
-- PHP 8.2 ou supérieur.
-- Composer.
-- Symfony CLI.
-- MySQL ou MariaDB.
-
-### Étapes
-
-1. Cloner le dépôt :
-
-   ```bash
-   git clone URL_DU_DEPOT
-   cd NOM_DU_PROJET
-   ```
-
-2. Installer les dépendances :
-
-   ```bash
-   composer install
-   ```
-
-3. Configurer la base de données dans `.env.local` :
-
-   ```dotenv
-   DATABASE_URL="mysql://USER:PASSWORD@127.0.0.1:3306/cabinet_cardiologie?serverVersion=8.0"
-   ```
-
-4. Créer la base de données :
-
-   ```bash
-   php bin/console doctrine:database:create
-   ```
-
-5. Exécuter les migrations :
-
-   ```bash
-   php bin/console doctrine:migrations:migrate
-   ```
-
-6. Lancer le serveur :
-
-   ```bash
-   symfony server:start
-   ```
+Chacune modifie seulement ses classes. Toucher à la classe d'une autre exige son accord (par exemple `User` appartient à A).
 
 ## Sécurité
 
-La sécurité est une priorité, car l'application traite des données médicales sensibles.
+- Protection contre XSS, injection SQL et CSRF.
+- Contrôle d'accès par rôles et Voters.
+- Isolation multi-tenant par filtre Doctrine.
+- Chiffrement des champs sensibles du dossier médical (libsodium).
+- Journal d'audit (Monolog).
+- PDF stockés hors dossier public, téléchargement par lien signé et temporaire.
+- Upload contrôlé (type MIME, taille, renommage).
+- En-têtes HTTP : CSP, X-Frame-Options, X-Content-Type-Options, HSTS.
 
-- Gestion des rôles `ROLE_PATIENT` et `ROLE_ADMIN`.
-- Utilisation de Symfony Voters pour contrôler les accès.
-- Protection CSRF des formulaires.
-- Validation des données côté serveur.
-- Protection contre les injections SQL grâce à Doctrine.
-- Échappement des données dans Twig.
-- Vérification du type MIME et de la taille des fichiers téléversés.
-- Stockage sécurisé des documents médicaux.
-- Chiffrement des données sensibles avec libsodium.
-- Journalisation des actions sensibles.
-- Protection des téléchargements PDF et des accès aux dossiers médicaux.
+## Installation
 
-## Branches Git
+```bash
+git clone https://github.com/Koutouf/plateforme-cabinets-medicaux.git
+cd plateforme-cabinets-medicaux
+git switch develop
+composer install
+```
 
-- `main` : version stable du projet.
-- `develop` : branche d'intégration.
-- `feature/...` : nouvelles fonctionnalités.
-- `fix/...` : corrections.
-- `docs/...` : documentation.
-- `chore/...` : maintenance et configuration.
+Créer un fichier `.env.local` (jamais commité) :
 
-Les contributions doivent passer par une Pull Request vers `develop`.
+```dotenv
+DATABASE_URL="mysql://root:@127.0.0.1:3306/cabinet_cardiologie?serverVersion=8.0"
+```
 
-## Planning prévisionnel
+```bash
+php bin/console doctrine:database:create
+php bin/console doctrine:migrations:migrate
+symfony server:start
+```
+
+## Workflow Git
+
+Voir `CONTRIBUTING.md`. Branches : `main` (stable, démo), `develop` (intégration), `feature/a-...`, `feature/b-...`, `feature/c-...`, `fix/...`, `docs/...`, `chore/...`. Toute fusion dans `develop` passe par une Pull Request relue.
+
+## Planning
 
 | Semaine | Travail prévu |
 |---|---|
-| Semaine 1 | Configuration, dépôt, entités, énumérations, migrations et interfaces de base |
-| Semaine 2 | CRUD, authentification, templates, téléversements et PDF |
-| Semaine 3 | Réservation, vérification des allergies, chiffrement, journalisation et statistiques |
-| Semaine 4 | Sécurité, tests, intégration, responsive design et démonstration |
+| 1 | Configuration, entités, énumérations, migration initiale, fixtures |
+| 2 | CRUD, authentification, inscription de cabinet, templates, uploads |
+| 3 | Logique métier, créneaux, allergies, chiffrement, audit, quotas, statistiques |
+| 4 | Sécurité, tests croisés, responsive, production, démo |
 
 ## État du projet
 
-Projet en cours de développement. Les fonctionnalités seront intégrées progressivement par les deux binômes.
+En cours de développement.

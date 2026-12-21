@@ -1,24 +1,64 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="turbo-visit-control" content="reload">
+    <title>{% block title %}Cabinets médicaux{% endblock %}</title>
+    <link href="{{ asset('medicare/img/favicon.png') }}" rel="icon">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    {% block importmap %}{{ importmap('app') }}{% endblock %}
+    <link href="{{ asset('medicare/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('medicare/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ asset('medicare/vendor/aos/aos.css') }}" rel="stylesheet">
+    <link href="{{ asset('medicare/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('medicare/vendor/glightbox/css/glightbox.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('medicare/vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('medicare/css/main.css') }}" rel="stylesheet">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body class="starter-page-page">
+<header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="header-container container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+        <a href="{{ path('app_accueil') }}" class="logo d-flex align-items-center me-auto me-xl-0">
+            <i class="bi bi-heart-pulse"></i>
+            <h1 class="sitename">MediCare</h1>
+        </a>
+        <nav id="navmenu" class="navmenu">
+            <ul>
+                <li><a href="{{ path('app_accueil') }}">Accueil</a></li>
+                <li><a href="{{ path('app_annuaire') }}">Cabinets</a></li>
+            </ul>
+            <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+        </nav>
+        <a class="btn-getstarted" href="{{ path('app_annuaire') }}">Trouver un cabinet</a>
+    </div>
+</header>
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+<main class="main">
+    {% block body %}{% endblock %}
+</main>
 
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+<footer id="footer" class="footer dark-background">
+    <div class="copyright text-center">
+        <div class="container">
+            <p>© Plateforme de cabinets médicaux</p>
+            <div class="credits">
+                Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a> &amp; <a href="https://inboxforms.com">Inbox Forms</a>
+            </div>
+        </div>
+    </div>
+</footer>
+<a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+<script src="{{ asset('medicare/vendor/bootstrap/js/bootstrap.bundle.min.js') }}" data-turbo-track="reload"></script>
+<script src="{{ asset('medicare/vendor/aos/aos.js') }}" data-turbo-track="reload"></script>
+<script src="{{ asset('medicare/vendor/swiper/swiper-bundle.min.js') }}" data-turbo-track="reload"></script>
+<script src="{{ asset('medicare/vendor/glightbox/js/glightbox.min.js') }}" data-turbo-track="reload"></script>
+<script src="{{ asset('medicare/vendor/purecounter/purecounter_vanilla.js') }}" data-turbo-track="reload"></script>
+<script src="{{ asset('medicare/vendor/imagesloaded/imagesloaded.pkgd.min.js') }}" data-turbo-track="reload"></script>
+<script src="{{ asset('medicare/vendor/isotope-layout/isotope.pkgd.min.js') }}" data-turbo-track="reload"></script>
+<script src="{{ asset('medicare/js/main.js') }}" data-turbo-track="reload"></script>
+{% block javascripts %}{% endblock %}
+</body>
 </html>

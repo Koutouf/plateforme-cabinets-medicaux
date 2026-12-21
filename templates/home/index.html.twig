@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+<div class="p-5 mb-4 bg-white rounded-3 shadow-sm">
+    <h1 class="display-5 fw-bold">Prenez rendez-vous chez votre médecin</h1>
+    <p class="fs-5 text-muted col-lg-8">
+        Trouvez un cabinet par spécialité et par ville, choisissez un créneau libre
+        et réservez en quelques clics.
+    </p>
+    <a href="/cabinets" class="btn btn-primary btn-lg">Trouver un cabinet</a>
+    <a href="/inscription" class="btn btn-outline-secondary btn-lg ms-2">Créer un compte</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm"><div class="card-body">
+            <h5 class="card-title">Toutes spécialités</h5>
+            <p class="card-text text-muted">Cardiologie, dermatologie, pédiatrie, dentisterie...</p>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm"><div class="card-body">
+            <h5 class="card-title">Créneaux en temps réel</h5>
+            <p class="card-text text-muted">Seuls les créneaux réellement libres sont proposés.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm"><div class="card-body">
+            <h5 class="card-title">Données protégées</h5>
+            <p class="card-text text-muted">Votre dossier médical n'est visible que par votre cabinet.</p>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

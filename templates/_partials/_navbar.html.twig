@@ -1,0 +1,54 @@
+{% set route = app.current_route %}
+
+<header id="header" class="header d-flex align-items-center fixed-top">
+  <div class="header-container container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+    <a href="{{ path('app_accueil') }}" class="logo d-flex align-items-center me-auto me-xl-0">
+      <i class="bi bi-heart-pulse"></i>
+      <h1 class="sitename">MediCare</h1>
+    </a>
+
+    <nav id="navmenu" class="navmenu">
+      <ul>
+        <li><a href="{{ path('app_accueil') }}" class="{{ route == 'app_accueil' ? 'active' }}">Accueil</a></li>
+        <li><a href="{{ path('app_annuaire') }}" class="{{ route == 'app_annuaire' ? 'active' }}">Cabinets</a></li>
+
+        {% if is_granted('ROLE_PATIENT') %}
+          <li><a href="/patient/rendez-vous">Mes rendez-vous</a></li>
+        {% endif %}
+
+        {% if is_granted('ROLE_CABINET') %}
+          <li class="dropdown"><a href="#"><span>Mon cabinet</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="/cabinet/medecins">Médecins</a></li>
+              <li><a href="/cabinet/rendez-vous">Rendez-vous</a></li>
+              <li><a href="/cabinet/statistiques">Statistiques</a></li>
+            </ul>
+          </li>
+        {% endif %}
+
+        {% if is_granted('ROLE_SUPER_ADMIN') %}
+          <li><a href="/plateforme">Plateforme</a></li>
+        {% endif %}
+
+        {% if app.user %}
+          <li class="dropdown"><a href="#"><span><i class="bi bi-person-circle"></i> {{ app.user.nomComplet }}</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              {% if is_granted('ROLE_PATIENT') %}
+                <li><a href="/patient/profil">Mon profil</a></li>
+              {% endif %}
+              <li><a href="/logout">Déconnexion</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li><a href="/login">Connexion</a></li>
+          <li><a href="/inscription">Créer un compte</a></li>
+        {% endif %}
+      </ul>
+      <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+    </nav>
+
+    <a class="btn-getstarted" href="{{ path('app_annuaire') }}">Prendre rendez-vous</a>
+
+  </div>
+</header>

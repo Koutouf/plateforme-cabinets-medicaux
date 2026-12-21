@@ -1,0 +1,53 @@
+<footer id="footer" class="footer dark-background">
+
+  <div class="footer-top">
+    <div class="container">
+      <div class="row gy-4">
+        <div class="col-lg-5 col-md-12 footer-about">
+          <a href="{{ path('app_home') }}" class="logo d-flex align-items-center">
+            <span class="sitename">MediCabinets</span>
+          </a>
+          <p class="pt-3">
+            La plateforme qui réunit les cabinets médicaux de toutes spécialités :
+            trouvez un cabinet près de chez vous et réservez un créneau en ligne.
+          </p>
+        </div>
+
+        <div class="col-lg-3 col-md-6 footer-links">
+          <h4>Patients</h4>
+          <ul>
+            <li><a href="/cabinets">Trouver un cabinet</a></li>
+            <li><a href="/inscription">Créer un compte</a></li>
+            <li><a href="/patient/rendez-vous">Mes rendez-vous</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-4 col-md-6 footer-links">
+          <h4>Professionnels de santé</h4>
+          <ul>
+            <li><a href="/cabinet/inscription">Inscrire mon cabinet</a></li>
+            <li><a href="/login">Espace cabinet</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="copyright text-center">
+    <div class="container d-flex flex-column flex-lg-row justify-content-center justify-content-lg-between align-items-center">
+
+      <div class="d-flex flex-column align-items-center align-items-lg-start">
+        <div>
+          © {{ 'now'|date('Y') }} <strong><span>MediCabinets</span></strong>. Tous droits réservés.
+        </div>
+        <div class="credits">
+          {# Licence gratuite BootstrapMade : cette mention doit rester telle quelle. #}
+          {# Licensing information: https://bootstrapmade.com/license/ #}
+          Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a> &amp; <a href="https://inboxforms.com">Inbox Forms</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</footer>

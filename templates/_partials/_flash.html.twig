@@ -1,8 +1,13 @@
-{% for type, messages in app.flashes %}
-    {% for message in messages %}
+{% set flashes = app.flashes %}
+{% if flashes is not empty %}
+  <div class="container pt-4">
+    {% for type, messages in flashes %}
+      {% for message in messages %}
         <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
         </div>
+      {% endfor %}
     {% endfor %}
-{% endfor %}
+  </div>
+{% endif %}

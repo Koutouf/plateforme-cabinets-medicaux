@@ -1,28 +1,75 @@
 <!DOCTYPE html>
 <html lang="fr">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Accueil{% endblock %} | MediCabinets</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {# ta ligne de favicon existante ici #}
-        {% block stylesheets %}{% endblock %}
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-    </head>
-    <body class="d-flex flex-column min-vh-100 bg-light">
-        {% include '_partials/_navbar.html.twig' %}
 
-        <main class="container py-4 flex-grow-1">
-            {% include '_partials/_flash.html.twig' %}
-            {% block body %}{% endblock %}
-        </main>
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>{% block title %}Accueil{% endblock %} | MediCabinets</title>
+  <meta name="description" content="{% block meta_description %}Trouvez un cabinet médical et prenez rendez-vous en ligne.{% endblock %}">
 
-        <footer class="bg-white border-top py-3 mt-auto">
-            <div class="container text-center text-muted small">
-                &copy; {{ 'now'|date('Y') }} MediCabinets, plateforme de cabinets médicaux
-            </div>
-        </footer>
-    </body>
+  {# Favicons #}
+  <link href="{{ asset('template/img/favicon.png') }}" rel="icon">
+  <link href="{{ asset('template/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
+
+  {# Polices Google (à autoriser dans la CSP du Binôme B, ou à héberger localement) #}
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  {# CSS des bibliothèques du template #}
+  <link href="{{ asset('template/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ asset('template/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+  <link href="{{ asset('template/vendor/aos/aos.css') }}" rel="stylesheet">
+  <link href="{{ asset('template/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
+  <link href="{{ asset('template/vendor/glightbox/css/glightbox.min.css') }}" rel="stylesheet">
+  <link href="{{ asset('template/vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet">
+
+  {# CSS principal du template #}
+  <link href="{{ asset('template/css/main.css') }}" rel="stylesheet">
+
+  {% block stylesheets %}{% endblock %}
+
+  {% block javascripts %}
+    {% block importmap %}{{ importmap('app') }}{% endblock %}
+  {% endblock %}
+
+  {#
+    Template Name: MediCare (version gratuite)
+    Template URL: https://bootstrapmade.com/medicare-bootstrap-template/
+    Author: BootstrapMade.com
+    License: https://bootstrapmade.com/license/
+  #}
+</head>
+
+<body class="{% block body_class %}starter-page-page{% endblock %}">
+
+  {% include '_partials/_navbar.html.twig' %}
+
+  <main class="main">
+    {% block page_title %}{% endblock %}
+
+    {% include '_partials/_flash.html.twig' %}
+
+    {% block body %}{% endblock %}
+  </main>
+
+  {% include '_partials/_footer.html.twig' %}
+
+  {# Bouton de retour en haut #}
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  {# JS des bibliothèques du template (php-email-form retiré : Symfony gère les formulaires) #}
+  <script src="{{ asset('template/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ asset('template/vendor/aos/aos.js') }}"></script>
+  <script src="{{ asset('template/vendor/swiper/swiper-bundle.min.js') }}"></script>
+  <script src="{{ asset('template/vendor/glightbox/js/glightbox.min.js') }}"></script>
+  <script src="{{ asset('template/vendor/purecounter/purecounter_vanilla.js') }}"></script>
+  <script src="{{ asset('template/vendor/imagesloaded/imagesloaded.pkgd.min.js') }}"></script>
+  <script src="{{ asset('template/vendor/isotope-layout/isotope.pkgd.min.js') }}"></script>
+
+  {# JS principal du template #}
+  <script src="{{ asset('template/js/main.js') }}"></script>
+
+</body>
+
 </html>

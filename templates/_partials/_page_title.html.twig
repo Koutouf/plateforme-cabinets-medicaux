@@ -1,0 +1,23 @@
+{#
+  Bandeau de titre réutilisable. Exemple dans une page :
+  {% block page_title %}
+    {% include '_partials/_page_title.html.twig' with {titre: 'Nos médecins', sous_titre: 'Choisissez un médecin.'} %}
+  {% endblock %}
+#}
+<div class="page-title light-background">
+  <div class="breadcrumbs">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ path('app_home') }}"><i class="bi bi-house"></i> Accueil</a></li>
+        <li class="breadcrumb-item active current">{{ titre }}</li>
+      </ol>
+    </nav>
+  </div>
+
+  <div class="title-wrapper">
+    <h1>{{ titre }}</h1>
+    {% if sous_titre is defined %}
+      <p>{{ sous_titre }}</p>
+    {% endif %}
+  </div>
+</div>

@@ -2,35 +2,50 @@
 
 {% block title %}Accueil{% endblock %}
 
-{% block body %}
-<div class="p-5 mb-4 bg-white rounded-3 shadow-sm">
-    <h1 class="display-5 fw-bold">Prenez rendez-vous chez votre médecin</h1>
-    <p class="fs-5 text-muted col-lg-8">
-        Trouvez un cabinet par spécialité et par ville, choisissez un créneau libre
-        et réservez en quelques clics.
-    </p>
-    <a href="/cabinets" class="btn btn-primary btn-lg">Trouver un cabinet</a>
-    <a href="/inscription" class="btn btn-outline-secondary btn-lg ms-2">Créer un compte</a>
-</div>
+{% block page_title %}
+  {% include '_partials/_page_title.html.twig' with {
+    titre: 'Prenez rendez-vous chez votre médecin',
+    sous_titre: 'Trouvez un cabinet par spécialité et par ville, choisissez un créneau libre et réservez en quelques clics.'
+  } %}
+{% endblock %}
 
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm"><div class="card-body">
-            <h5 class="card-title">Toutes spécialités</h5>
-            <p class="card-text text-muted">Cardiologie, dermatologie, pédiatrie, dentisterie...</p>
-        </div></div>
+{% block body %}
+<section id="avantages" class="section">
+
+  <div class="container section-title" data-aos="fade-up">
+    <h2>Pourquoi MediCabinets ?</h2>
+    <p>Une seule plateforme pour tous vos rendez-vous médicaux</p>
+  </div>
+
+  <div class="container" data-aos="fade-up" data-aos-delay="100">
+    <div class="row gy-4">
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4">
+          <i class="bi bi-hospital fs-1 mb-3"></i>
+          <h5>Toutes spécialités</h5>
+          <p class="text-muted mb-0">Cardiologie, dermatologie, pédiatrie, dentisterie...</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4">
+          <i class="bi bi-calendar-check fs-1 mb-3"></i>
+          <h5>Créneaux en temps réel</h5>
+          <p class="text-muted mb-0">Seuls les créneaux réellement libres sont proposés.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4">
+          <i class="bi bi-shield-lock fs-1 mb-3"></i>
+          <h5>Données protégées</h5>
+          <p class="text-muted mb-0">Votre dossier médical n'est visible que par votre cabinet.</p>
+        </div>
+      </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm"><div class="card-body">
-            <h5 class="card-title">Créneaux en temps réel</h5>
-            <p class="card-text text-muted">Seuls les créneaux réellement libres sont proposés.</p>
-        </div></div>
+
+    <div class="text-center mt-5">
+      <a href="/cabinets" class="btn btn-primary btn-lg">Trouver un cabinet</a>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm"><div class="card-body">
-            <h5 class="card-title">Données protégées</h5>
-            <p class="card-text text-muted">Votre dossier médical n'est visible que par votre cabinet.</p>
-        </div></div>
-    </div>
-</div>
+  </div>
+
+</section>
 {% endblock %}

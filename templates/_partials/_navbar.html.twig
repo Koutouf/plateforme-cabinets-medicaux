@@ -1,34 +1,55 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="/">MediCabinets</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
-                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Ouvrir le menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+{% set route = app.current_route %}
 
-        <div class="collapse navbar-collapse" id="menuPrincipal">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="/cabinets">Trouver un cabinet</a></li>
-                {% if is_granted('ROLE_PATIENT') %}
-                    <li class="nav-item"><a class="nav-link" href="/patient/rendez-vous">Mes rendez-vous</a></li>
-                {% endif %}
-                {% if is_granted('ROLE_CABINET') %}
-                    <li class="nav-item"><a class="nav-link" href="/cabinet">Mon cabinet</a></li>
-                {% endif %}
-                {% if is_granted('ROLE_SUPER_ADMIN') %}
-                    <li class="nav-item"><a class="nav-link" href="/plateforme">Plateforme</a></li>
-                {% endif %}
-            </ul>
+<header id="header" class="header d-flex align-items-center fixed-top">
+  <div class="header-container container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
 
-            <ul class="navbar-nav">
-                {% if app.user %}
-                    <li class="nav-item"><span class="navbar-text me-3">{{ app.user.nomComplet }}</span></li>
-                    <li class="nav-item"><a class="btn btn-outline-light btn-sm" href="/logout">Déconnexion</a></li>
-                {% else %}
-                    <li class="nav-item"><a class="nav-link" href="/login">Connexion</a></li>
-                    <li class="nav-item"><a class="btn btn-light btn-sm ms-lg-2" href="/inscription">Créer un compte</a></li>
-                {% endif %}
+    <a href="{{ path('app_home') }}" class="logo d-flex align-items-center me-auto me-xl-0">
+      <i class="bi bi-heart-pulse"></i>
+      <h1 class="sitename">MediCabinets</h1>
+    </a>
+
+    <nav id="navmenu" class="navmenu">
+      <ul>
+        <li><a href="{{ path('app_home') }}" class="{{ route == 'app_home' ? 'active' }}">Accueil</a></li>
+        {# Annuaire des cabinets (Binôme C) : remplacer par path('...') quand la route existera #}
+        <li><a href="/cabinets">Cabinets</a></li>
+
+        {% if is_granted('ROLE_PATIENT') %}
+          <li><a href="/patient/rendez-vous">Mes rendez-vous</a></li>
+        {% endif %}
+
+        {% if is_granted('ROLE_CABINET') %}
+          <li class="dropdown"><a href="#"><span>Mon cabinet</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="/cabinet/medecins">Médecins</a></li>
+              <li><a href="/cabinet/rendez-vous">Rendez-vous</a></li>
+              <li><a href="/cabinet/statistiques">Statistiques</a></li>
             </ul>
-        </div>
-    </div>
-</nav>
+          </li>
+        {% endif %}
+
+        {% if is_granted('ROLE_SUPER_ADMIN') %}
+          <li><a href="/plateforme">Plateforme</a></li>
+        {% endif %}
+
+        {% if app.user %}
+          <li class="dropdown"><a href="#"><span><i class="bi bi-person-circle"></i> {{ app.user.nomComplet }}</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              {% if is_granted('ROLE_PATIENT') %}
+                <li><a href="/patient/profil">Mon profil</a></li>
+              {% endif %}
+              <li><a href="/logout">Déconnexion</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li><a href="/login">Connexion</a></li>
+          <li><a href="/inscription">Créer un compte</a></li>
+        {% endif %}
+      </ul>
+      <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+    </nav>
+
+    <a class="btn-getstarted" href="/cabinets">Prendre rendez-vous</a>
+
+  </div>
+</header>

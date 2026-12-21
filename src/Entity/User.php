@@ -78,6 +78,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: RendezVous::class, mappedBy: 'patient')]
     private Collection $rendezVous;
 
+    #[ORM\ManyToOne]
+    private ?Cabinet $cabinet = null;
+
     public function __construct()
     {
         $this->dateInscription = new \DateTimeImmutable();
@@ -272,6 +275,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         // on ne remet pas le patient à null : un RDV a toujours un patient
         $this->rendezVous->removeElement($rendezVous);
+
+        return $this;
+    }
+
+    public function getCabinet(): ?Cabinet
+    {
+        return $this->cabinet;
+    }
+
+    public function setCabinet(?Cabinet $cabinet): static
+    {
+        $this->cabinet = $cabinet;
 
         return $this;
     }

@@ -53,6 +53,11 @@ class RendezVous
     #[ORM\JoinColumn(nullable: false)]
     private ?Medecin $medecin = null;
 
+    /** Toujours le cabinet du médecin : fixé par setMedecin(), jamais à la main. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Cabinet $cabinet = null;
+
     public function __construct()
     {
         $this->dateCreation = new \DateTimeImmutable();
@@ -149,9 +154,15 @@ class RendezVous
     public function setMedecin(?Medecin $medecin): static
     {
         $this->medecin = $medecin;
-        // plus tard (partie 4) : $this->cabinet = $medecin?->getCabinet();
+        // le cabinet du RDV est toujours celui du médecin (isolation multi-tenant)
+        $this->cabinet = $medecin?->getCabinet();
 
         return $this;
+    }
+
+    public function getCabinet(): ?Cabinet
+    {
+        return $this->cabinet;
     }
 
     /** EN_ATTENTE ou CONFIRME : le créneau est occupé. */

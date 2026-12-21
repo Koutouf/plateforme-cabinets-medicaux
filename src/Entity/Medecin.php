@@ -49,6 +49,10 @@ class Medecin
     #[ORM\OneToMany(targetEntity: RendezVous::class, mappedBy: 'medecin')]
     private Collection $rendezVous;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Cabinet $cabinet = null;
+
     public function __construct()
     {
         $this->indisponibilites = new ArrayCollection();
@@ -196,6 +200,18 @@ class Medecin
     {
         // on ne remet pas le médecin à null : un RDV a toujours un médecin
         $this->rendezVous->removeElement($rendezVous);
+
+        return $this;
+    }
+
+    public function getCabinet(): ?Cabinet
+    {
+        return $this->cabinet;
+    }
+
+    public function setCabinet(?Cabinet $cabinet): static
+    {
+        $this->cabinet = $cabinet;
 
         return $this;
     }

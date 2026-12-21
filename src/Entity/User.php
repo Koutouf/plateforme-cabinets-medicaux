@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -70,11 +72,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private bool $isVerified = false;
 
+    /**
+     * @var Collection<int, RendezVous>
+     */
+    #[ORM\OneToMany(targetEntity: RendezVous::class, mappedBy: 'patient')]
+    private Collection $rendezVous;
+
     public function __construct()
     {
         $this->dateInscription = new \DateTimeImmutable();
+        $this->rendezVous = new ArrayCollection();
     }
-
     public function getId(): ?int
     {
         return $this->id;
@@ -240,5 +248,31 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function desactiver(): void
     {
         $this->isActive = false;
+    }
+
+    /**
+     * @return Collection<int, RendezVous>
+     */
+    public function getRendezVous(): Collection
+    {
+        return $this->rendezVous;
+    }
+
+    public function addRendezVous(RendezVous $rendezVous): static
+    {
+        if (!$this->rendezVous->contains($rendezVous)) {
+            $this->rendezVous->add($rendezVous);
+            $rendezVous->setPatient($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRendezVous(RendezVous $rendezVous): static
+    {
+        // on ne remet pas le patient à null : un RDV a toujours un patient
+        $this->rendezVous->removeElement($rendezVous);
+
+        return $this;
     }
 }

@@ -43,9 +43,16 @@ class Medecin
     #[ORM\OneToMany(targetEntity: Indisponibilite::class, mappedBy: 'medecin', cascade: ['persist'], orphanRemoval: true)]
     private Collection $indisponibilites;
 
+    /**
+     * @var Collection<int, RendezVous>
+     */
+    #[ORM\OneToMany(targetEntity: RendezVous::class, mappedBy: 'medecin')]
+    private Collection $rendezVous;
+
     public function __construct()
     {
         $this->indisponibilites = new ArrayCollection();
+        $this->rendezVous = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -143,27 +150,53 @@ class Medecin
         return $this;
     }
     public function getNomComplet(): string
-{
-    return 'Dr ' . $this->prenom . ' ' . $this->nom;
-}
-
-public function __toString(): string
-{
-    return $this->getNomComplet();
-}
-
-/**
- * Méthode du diagramme : faux si une indisponibilité chevauche la période.
- * Les rendez-vous existants sont vérifiés en base par CreneauService.
- */
-public function estDisponible(\DateTimeInterface $debut, \DateTimeInterface $fin): bool
-{
-    foreach ($this->indisponibilites as $indisponibilite) {
-        if ($indisponibilite->chevauche($debut, $fin)) {
-            return false;
-        }
+    {
+        return 'Dr ' . $this->prenom . ' ' . $this->nom;
     }
 
-    return true;
-}
+    public function __toString(): string
+    {
+        return $this->getNomComplet();
+    }
+
+    /**
+     * Méthode du diagramme : faux si une indisponibilité chevauche la période.
+     * Les rendez-vous existants sont vérifiés en base par CreneauService.
+     */
+    public function estDisponible(\DateTimeInterface $debut, \DateTimeInterface $fin): bool
+    {
+        foreach ($this->indisponibilites as $indisponibilite) {
+            if ($indisponibilite->chevauche($debut, $fin)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @return Collection<int, RendezVous>
+     */
+    public function getRendezVous(): Collection
+    {
+        return $this->rendezVous;
+    }
+
+    public function addRendezVous(RendezVous $rendezVous): static
+    {
+        if (!$this->rendezVous->contains($rendezVous)) {
+            $this->rendezVous->add($rendezVous);
+            $rendezVous->setMedecin($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRendezVous(RendezVous $rendezVous): static
+    {
+        // on ne remet pas le médecin à null : un RDV a toujours un médecin
+        $this->rendezVous->removeElement($rendezVous);
+
+        return $this;
+    }
 }

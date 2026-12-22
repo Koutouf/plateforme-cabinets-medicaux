@@ -46,6 +46,7 @@ security:
         - { path: ^/plateforme(/|$), roles: ROLE_SUPER_ADMIN }
         - { path: ^/cabinet(/|$), roles: ROLE_CABINET }
         - { path: ^/patient(/|$), roles: ROLE_PATIENT }
+        - { path: ^/profil, roles: ROLE_USER }
 
 when@test:
     security:

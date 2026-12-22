@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Enum\StatutRendezVous;
 use App\Repository\OrdonnanceRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -44,6 +46,14 @@ class Ordonnance
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?Cabinet $cabinet = null;
+
+    /**
+     * @var Collection<int, LigneOrdonnance>
+     */
+    #[ORM\OneToMany(targetEntity: LigneOrdonnance::class, mappedBy: 'ordonnance', cascade: ['persist'], orphanRemoval: true)]
+    #[Assert\Count(min: 1, minMessage: "Une ordonnance doit contenir au moins une ligne.")]
+    #[Assert\Valid]
+    private Collection $lignes;
 
     public function getId(): ?int
     {
@@ -132,6 +142,7 @@ class Ordonnance
     public function __construct()
     {
         $this->dateEmission = new \DateTimeImmutable();
+        $this->lignes = new ArrayCollection();
     }
 
     #[Assert\IsTrue(message: "L'ordonnance exige un rendez-vous confirmé ou terminé.")]
@@ -152,5 +163,40 @@ class Ordonnance
         }
 
         return $this->medecin->getCabinet() === $this->cabinet;
+    }
+
+    /**
+     * @return Collection<int, LigneOrdonnance>
+     */
+    public function getLignes(): Collection
+    {
+        return $this->lignes;
+    }
+
+    public function addLigne(LigneOrdonnance $ligne): static
+    {
+        if (!$this->lignes->contains($ligne)) {
+            $this->lignes->add($ligne);
+            $ligne->setOrdonnance($this);
+        }
+
+        return $this;
+    }
+
+    public function removeLigne(LigneOrdonnance $ligne): static
+    {
+        if ($this->lignes->removeElement($ligne)) {
+            // set the owning side to null (unless already changed)
+            if ($ligne->getOrdonnance() === $this) {
+                $ligne->setOrdonnance(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function ajouterLigne(LigneOrdonnance $ligne): void
+    {
+        $this->addLigne($ligne);
     }
 }

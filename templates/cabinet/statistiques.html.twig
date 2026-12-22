@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques{% endblock %}
+
+{% block body %}
+<div class="page-title light-background">
+    <div class="title-wrapper">
+        <h1>Statistiques des rendez-vous</h1>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        {% include 'cabinet/_menu.html.twig' with {actif: 'stats'} %}
+
+        {# Chiffres clés #}
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card shadow-sm text-center h-100"><div class="card-body">
+                    <div class="small text-muted">Total</div>
+                    <div class="display-6">{{ total }}</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card shadow-sm text-center h-100"><div class="card-body">
+                    <div class="small text-muted">En attente</div>
+                    <div class="display-6 text-warning">{{ par_statut['EN_ATTENTE'] }}</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card shadow-sm text-center h-100"><div class="card-body">
+                    <div class="small text-muted">Confirmés</div>
+                    <div class="display-6 text-success">{{ par_statut['CONFIRME'] }}</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card shadow-sm text-center h-100"><div class="card-body">
+                    <div class="small text-muted">Taux d'annulation</div>
+                    <div class="display-6">{{ taux_annulation }} %</div>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card shadow-sm h-100"><div class="card-body">
+                    <h2 class="h6">Rendez-vous par mois (6 derniers mois, hors annulés)</h2>
+                    <canvas data-controller="graphique"
+                            data-graphique-type-value="bar"
+                            data-graphique-titre-value="Rendez-vous"
+                            data-graphique-labels-value="{{ graph_mois.labels|json_encode }}"
+                            data-graphique-valeurs-value="{{ graph_mois.valeurs|json_encode }}"></canvas>
+                </div></div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card shadow-sm h-100"><div class="card-body">
+                    <h2 class="h6">Répartition par statut</h2>
+                    <canvas data-controller="graphique"
+                            data-graphique-type-value="doughnut"
+                            data-graphique-couleurs-value="{{ ['#ffc107', '#198754', '#6c757d', '#0dcaf0']|json_encode }}"
+                            data-graphique-titre-value="Rendez-vous"
+                            data-graphique-labels-value="{{ graph_statut.labels|json_encode }}"
+                            data-graphique-valeurs-value="{{ graph_statut.valeurs|json_encode }}"></canvas>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-4"><div class="card-body">
+            <h2 class="h6">Rendez-vous par médecin (hors annulés)</h2>
+            {% if par_medecin is empty %}
+                <p class="text-muted mb-0">Pas encore de données.</p>
+            {% else %}
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        {% for ligne in par_medecin %}
+                            <tr><td>{{ ligne.medecin }}</td><td class="text-end"><strong>{{ ligne.nb }}</strong></td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div></div>
+    </div>
+</section>
+{% endblock %}

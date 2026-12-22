@@ -6,8 +6,18 @@
         </a>
     </li>
     <li class="nav-item">
+        <a class="nav-link {{ actif == 'rdv' ? 'active' }}" href="{{ path('app_cabinet_rdv_index') }}">
+            <i class="bi bi-calendar-check"></i> Rendez-vous
+        </a>
+    </li>
+    <li class="nav-item">
         <a class="nav-link {{ actif == 'medecins' ? 'active' }}" href="{{ path('app_cabinet_medecin_index') }}">
             <i class="bi bi-person-badge"></i> Médecins
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ actif == 'stats' ? 'active' }}" href="{{ path('app_cabinet_stats') }}">
+            <i class="bi bi-bar-chart"></i> Statistiques
         </a>
     </li>
     <li class="nav-item">

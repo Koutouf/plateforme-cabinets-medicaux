@@ -32,4 +32,10 @@ return [
         'version' => '1.6.2',
         'type' => 'css',
     ],
+    'chart.js/auto' => [
+        'version' => '4.6.3',
+    ],
+    '@kurkle/color' => [
+        'version' => '0.6.6',
+    ],
 ];

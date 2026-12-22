@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{# Bootstrap 5 : les champs en erreur sont encadrés en rouge avec leur message #}
+{% form_theme registrationForm 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}Créer un compte{% endblock %}
+
+{% block body %}
+<div class="page-title light-background">
+    <div class="title-wrapper">
+        <h1>Créer un compte patient</h1>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4" data-controller="password-visibility">
+
+                        {{ form_start(registrationForm, {attr: {'data-turbo': 'false', novalidate: 'novalidate'}}) }}
+
+                            {{ form_errors(registrationForm) }}
+
+                            <div class="row">
+                                <div class="col-md-6">{{ form_row(registrationForm.prenom) }}</div>
+                                <div class="col-md-6">{{ form_row(registrationForm.nom) }}</div>
+                            </div>
+
+                            {{ form_row(registrationForm.email) }}
+
+                            <div class="row">
+                                <div class="col-md-6">{{ form_row(registrationForm.telephone) }}</div>
+                                <div class="col-md-6">{{ form_row(registrationForm.dateNaissance) }}</div>
+                            </div>
+
+                            {{ form_row(registrationForm.plainPassword.first) }}
+                            {{ form_row(registrationForm.plainPassword.second) }}
+
+                            {{ form_row(registrationForm.agreeTerms) }}
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-person-plus"></i> Créer mon compte
+                            </button>
+
+                        {{ form_end(registrationForm) }}
+
+                        <hr>
+                        <p class="mb-0 text-center small">
+                            Déjà inscrit(e) ? <a href="{{ path('app_login') }}">Se connecter</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -59,6 +59,10 @@
                                 {% endif %}
                             </div>
 
+                            <p class="text-end small">
+                                <a href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a>
+                            </p>
+
                             <input type="hidden" name="_csrf_token" data-controller="csrf-protection"
                                    value="{{ csrf_token('authenticate') }}">
 

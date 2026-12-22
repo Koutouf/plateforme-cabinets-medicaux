@@ -27,7 +27,7 @@ security:
                 login_path: app_login
                 check_path: app_login
                 enable_csrf: true
-                default_target_path: app_accueil
+                default_target_path: app_apres_connexion
 
             # Anti force brute : 5 essais max par email + IP, puis blocage 15 min
             login_throttling:

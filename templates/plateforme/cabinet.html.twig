@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ cabinet.nom }}{% endblock %}
+
+{% block body %}
+<div class="page-title light-background">
+    <div class="title-wrapper">
+        <h1>{{ cabinet.nom }}</h1>
+        <p>{{ cabinet.specialite.nom }}</p>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        {% if cabinet.description %}<p>{{ cabinet.description }}</p>{% endif %}
+        <p><i class="bi bi-geo-alt"></i> {{ cabinet.adresse }}, {{ cabinet.ville }}</p>
+        <p><i class="bi bi-telephone"></i> {{ cabinet.telephone }}</p>
+        <p><i class="bi bi-envelope"></i> {{ cabinet.email }}</p>
+        <a href="{{ path('app_annuaire') }}">Retour à l’annuaire</a>
+    </div>
+</section>
+{% endblock %}

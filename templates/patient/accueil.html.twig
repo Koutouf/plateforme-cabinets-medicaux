@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon espace patient{% endblock %}
+
+{% block body %}
+<div class="page-title light-background">
+    <div class="title-wrapper">
+        <h1>Bonjour {{ patient.prenom }}</h1>
+        <p>Bienvenue dans votre espace patient.</p>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type }}" role="alert">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a href="{{ path('app_annuaire') }}" class="btn btn-primary">
+                <i class="bi bi-calendar-plus"></i> Prendre rendez-vous
+            </a>
+            <a href="{{ path('app_logout') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-box-arrow-right"></i> Se déconnecter
+            </a>
+        </div>
+
+        <h2 class="h4 mb-3">Mes rendez-vous</h2>
+
+        {% if rendez_vous is empty %}
+            <div class="alert alert-info">
+                Vous n'avez encore aucun rendez-vous.
+                <a href="{{ path('app_annuaire') }}">Trouvez un cabinet</a> pour en prendre un.
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Heure</th>
+                            <th>Médecin</th>
+                            <th>Cabinet</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set couleurs = {
+                            'EN_ATTENTE': 'warning',
+                            'CONFIRME': 'success',
+                            'ANNULE': 'secondary',
+                            'TERMINE': 'info'
+                        } %}
+                        {% for rdv in rendez_vous %}
+                            <tr>
+                                <td>{{ rdv.dateHeureDebut|date('d/m/Y') }}</td>
+                                <td>{{ rdv.dateHeureDebut|date('H:i') }}</td>
+                                <td>{{ rdv.medecin.nomComplet }}</td>
+                                <td>{{ rdv.cabinet.nom }}</td>
+                                <td>
+                                    <span class="badge text-bg-{{ couleurs[rdv.statut.value] }}">
+                                        {{ rdv.statut.libelle }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

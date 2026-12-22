@@ -48,6 +48,7 @@
                             <th>Médecin</th>
                             <th>Cabinet</th>
                             <th>Statut</th>
+                            <th class="text-end">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -67,6 +68,17 @@
                                     <span class="badge text-bg-{{ couleurs[rdv.statut.value] }}">
                                         {{ rdv.statut.libelle }}
                                     </span>
+                                </td>
+                                <td class="text-end">
+                                    {% if is_granted('RDV_CANCEL', rdv) %}
+                                        <form method="post" action="{{ path('app_patient_rdv_annuler', {id: rdv.id}) }}" class="d-inline"
+                                              data-turbo="false" onsubmit="return confirm('Annuler ce rendez-vous ?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ rdv.id) }}">
+                                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle"></i> Annuler</button>
+                                        </form>
+                                    {% elseif rdv.estActif %}
+                                        <span class="small text-muted">Annulation impossible à moins de 24 h</span>
+                                    {% endif %}
                                 </td>
                             </tr>
                         {% endfor %}

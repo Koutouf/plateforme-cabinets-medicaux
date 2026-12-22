@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Cabinet;
 use App\Entity\Medecin;
 use App\Entity\RendezVous;
 use App\Enum\StatutRendezVous;
@@ -37,6 +38,29 @@ class RendezVousRepository extends ServiceEntityRepository
             ->orderBy('r.dateHeureDebut', 'ASC')
             ->getQuery()
             ->getResult()
+        ;
+    }
+
+    /**
+     * Nombre de rendez-vous non annulés d'un cabinet sur le mois de $date (pour le quota du plan).
+     */
+    public function countDuCabinetPourMois(Cabinet $cabinet, \DateTimeImmutable $date): int
+    {
+        $debutMois = $date->modify('first day of this month')->setTime(0, 0);
+        $debutMoisSuivant = $debutMois->modify('+1 month');
+
+        return (int) $this->createQueryBuilder('r')
+            ->select('COUNT(r.id)')
+            ->andWhere('r.cabinet = :cabinet')
+            ->andWhere('r.statut != :annule')
+            ->andWhere('r.dateHeureDebut >= :debut')
+            ->andWhere('r.dateHeureDebut < :fin')
+            ->setParameter('cabinet', $cabinet)
+            ->setParameter('annule', StatutRendezVous::ANNULE)
+            ->setParameter('debut', $debutMois)
+            ->setParameter('fin', $debutMoisSuivant)
+            ->getQuery()
+            ->getSingleScalarResult()
         ;
     }
 }

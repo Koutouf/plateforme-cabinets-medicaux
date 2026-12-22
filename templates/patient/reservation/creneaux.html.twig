@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rendez-vous avec {{ medecin.nomComplet }}{% endblock %}
+
+{% block body %}
+<div class="page-title light-background">
+    <div class="title-wrapper">
+        <h1>Rendez-vous avec {{ medecin.nomComplet }}</h1>
+        <p>{{ medecin.cabinet.nom }}</p>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ type }}" role="alert">{{ message }}</div>
+                    {% endfor %}
+                {% endfor %}
+
+                <div class="card shadow-sm">
+                    <div class="card-body p-4"
+                         data-controller="creneaux"
+                         data-creneaux-url-value="{{ path('app_reservation_creneaux', {id: medecin.id}) }}">
+
+                        <form method="post" action="{{ path('app_reservation_confirmer', {id: medecin.id}) }}" data-turbo="false">
+                            <div class="mb-3">
+                                <label for="jour" class="form-label"><strong>1.</strong> Choisissez un jour</label>
+                                <input type="date" id="jour" class="form-control"
+                                       min="{{ aujourdhui|date('Y-m-d') }}" max="{{ jour_max|date('Y-m-d') }}"
+                                       data-creneaux-target="jour" data-action="change->creneaux#charger">
+                            </div>
+
+                            <div class="mb-3">
+                                <p class="form-label mb-1"><strong>2.</strong> Choisissez un créneau (30 min)</p>
+                                <div data-creneaux-target="liste"><span class="text-muted">Sélectionnez d'abord un jour.</span></div>
+                                <p class="small text-success mt-2 mb-0" data-creneaux-target="resume"></p>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="motif" class="form-label"><strong>3.</strong> Motif (facultatif)</label>
+                                <input type="text" id="motif" name="motif" maxlength="255" class="form-control"
+                                       placeholder="Ex. : consultation de contrôle">
+                            </div>
+
+                            <input type="hidden" name="debut" data-creneaux-target="debut">
+                            <input type="hidden" name="_token" value="{{ csrf_token('reserver' ~ medecin.id) }}">
+
+                            <button type="submit" class="btn btn-primary w-100" data-creneaux-target="bouton" disabled>
+                                <i class="bi bi-check2-circle"></i> Réserver ce créneau
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <p class="mt-3"><a href="{{ path('app_reservation_cabinet', {slug: medecin.cabinet.slug}) }}"><i class="bi bi-arrow-left"></i> Choisir un autre médecin</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

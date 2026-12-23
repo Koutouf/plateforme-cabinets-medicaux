@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Espace cabinet'|trans }}{% endblock %}
+
+{% block body %}
+<div class="page-title light-background">
+    <div class="title-wrapper">
+        <h1>{{ cabinet.nom }}</h1>
+        <p>{{ 'Espace de gestion du cabinet'|trans }}</p>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        {% include 'cabinet/_menu.html.twig' with {actif: 'accueil'} %}
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type }}" role="alert">{{ message|trans }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h2 class="h6 text-muted">{{ 'Médecins'|trans }}</h2>
+                        <p class="display-6 mb-2">{{ nb_medecins }}</p>
+                        <a href="{{ path('app_cabinet_medecin_index') }}" class="btn btn-sm btn-outline-primary">{{ 'Gérer les médecins'|trans }}</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

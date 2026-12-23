@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Indisponibilités'|trans }}{% endblock %}
+
+{% block body %}
+<div class="page-title light-background">
+    <div class="title-wrapper">
+        <h1>{{ 'Indisponibilités de %nom%'|trans({'%nom%': medecin.nomComplet}) }}</h1>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        {% include 'cabinet/_menu.html.twig' with {actif: 'medecins'} %}
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type }}" role="alert">{{ message|trans }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a href="{{ path('app_cabinet_medecin_index') }}"><i class="bi bi-arrow-left"></i> {{ 'Retour aux médecins'|trans }}</a>
+            <a href="{{ path('app_cabinet_indispo_new', {medecinId: medecin.id}) }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> {{ 'Ajouter une indisponibilité'|trans }}
+            </a>
+        </div>
+
+        {% if indisponibilites is empty %}
+            <div class="alert alert-info">{{ 'Aucune indisponibilité enregistrée.'|trans }}</div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>{{ 'Début'|trans }}</th>
+                            <th>{{ 'Fin'|trans }}</th>
+                            <th>{{ 'Motif'|trans }}</th>
+                            <th class="text-end">{{ 'Actions'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for indispo in indisponibilites %}
+                            <tr>
+                                <td>{{ indispo.dateHeureDebut|date('d/m/Y H:i') }}</td>
+                                <td>{{ indispo.dateHeureFin|date('d/m/Y H:i') }}</td>
+                                <td>{{ indispo.motif ?: '-' }}</td>
+                                <td class="text-end">
+                                    <a href="{{ path('app_cabinet_indispo_edit', {medecinId: medecin.id, id: indispo.id}) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i> {{ 'Modifier'|trans }}
+                                    </a>
+                                    <form method="post" action="{{ path('app_cabinet_indispo_delete', {medecinId: medecin.id, id: indispo.id}) }}" class="d-inline"
+                                          data-turbo="false" onsubmit="return confirm('{{ 'Supprimer cette indisponibilité ?'|trans|e('js') }}');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ indispo.id) }}">
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> {{ 'Supprimer'|trans }}</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

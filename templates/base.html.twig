@@ -1,20 +1,35 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app.locale }}" dir="{{ app.locale == 'ar' ? 'rtl' : 'ltr' }}" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="turbo-visit-control" content="reload">
-    <title>{% block title %}Cabinets médicaux{% endblock %}</title>
+    {# Thème clair / sombre : appliqué avant l'affichage pour éviter un flash. Sans choix, on suit le réglage de l'appareil. #}
+    <script>
+        (() => {
+            let theme = null;
+            try { theme = localStorage.getItem('theme'); } catch {}
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.dataset.bsTheme = theme;
+        })();
+    </script>
+    <title>{% block title %}{{ 'Cabinets médicaux'|trans }}{% endblock %}</title>
     <link href="{{ asset('medicare/img/favicon.png') }}" rel="icon">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    {% if app.locale == 'ar' %}
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {% endif %}
     {% block importmap %}{{ importmap('app') }}{% endblock %}
-    <link href="{{ asset('medicare/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('medicare/vendor/bootstrap/css/bootstrap' ~ (app.locale == 'ar' ? '.rtl') ~ '.min.css') }}" rel="stylesheet">
     <link href="{{ asset('medicare/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
     <link href="{{ asset('medicare/vendor/aos/aos.css') }}" rel="stylesheet">
     <link href="{{ asset('medicare/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
     <link href="{{ asset('medicare/vendor/glightbox/css/glightbox.min.css') }}" rel="stylesheet">
     <link href="{{ asset('medicare/vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet">
     <link href="{{ asset('medicare/css/main.css') }}" rel="stylesheet">
+    <link href="{{ asset('styles/preferences.css') }}" rel="stylesheet">
     {% block stylesheets %}{% endblock %}
 </head>
 <body class="starter-page-page">
@@ -26,12 +41,22 @@
         </a>
         <nav id="navmenu" class="navmenu">
             <ul>
-                <li><a href="{{ path('app_accueil') }}">Accueil</a></li>
-                <li><a href="{{ path('app_annuaire') }}">Cabinets</a></li>
+                {% set route = app.current_route %}
+                <li><a href="{{ path('app_accueil') }}" class="{{ route == 'app_accueil' ? 'active' }}">{{ 'Accueil'|trans }}</a></li>
+                <li><a href="{{ path('app_annuaire') }}" class="{{ route == 'app_annuaire' ? 'active' }}">{{ 'Cabinets'|trans }}</a></li>
+                <li><a href="{{ path('app_accueil') }}#specialites">{{ 'Spécialités'|trans }}</a></li>
+                <li><a href="{{ path('app_accueil') }}#etapes">{{ 'Comment ça marche'|trans }}</a></li>
+                <li><a href="{{ path('app_accueil') }}#questions">{{ 'Questions'|trans }}</a></li>
+                {% if app.user %}
+                    <li><a href="{{ path('app_apres_connexion') }}">{{ 'Mon espace'|trans }}</a></li>
+                {% else %}
+                    <li><a href="{{ path('app_login') }}" class="{{ route == 'app_login' ? 'active' }}">{{ 'Connexion'|trans }}</a></li>
+                {% endif %}
             </ul>
             <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
         </nav>
-        <a class="btn-getstarted" href="{{ path('app_annuaire') }}">Trouver un cabinet</a>
+        <a class="btn-getstarted" href="{{ path('app_annuaire') }}">{{ 'Trouver un cabinet'|trans }}</a>
+        {% include '_partials/_preferences.html.twig' %}
     </div>
 </header>
 
@@ -40,9 +65,40 @@
 </main>
 
 <footer id="footer" class="footer dark-background">
+    <div class="footer-top">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-6 footer-about">
+                    <a href="{{ path('app_accueil') }}" class="logo d-flex align-items-center"><span class="sitename">MediCare</span></a>
+                    <p>{{ 'La plateforme qui réunit des cabinets médicaux de plusieurs spécialités : trouvez un cabinet et réservez un créneau en ligne.'|trans }}</p>
+                </div>
+                <div class="col-6 col-lg-3 footer-links">
+                    <h4>{{ 'Trouver un cabinet'|trans }}</h4>
+                    <ul>
+                        <li><a href="{{ path('app_annuaire') }}">{{ 'Annuaire des cabinets'|trans }}</a></li>
+                        <li><a href="{{ path('app_accueil') }}#specialites">{{ 'Spécialités'|trans }}</a></li>
+                        <li><a href="{{ path('app_accueil') }}#questions">{{ 'Questions fréquentes'|trans }}</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3 footer-links">
+                    <h4>{{ 'Mon compte'|trans }}</h4>
+                    <ul>
+                        {% if app.user %}
+                            <li><a href="{{ path('app_apres_connexion') }}">{{ 'Mon espace'|trans }}</a></li>
+                            <li><a href="{{ path('app_profil') }}">{{ 'Mon profil'|trans }}</a></li>
+                            <li><a href="{{ path('app_logout') }}">{{ 'Se déconnecter'|trans }}</a></li>
+                        {% else %}
+                            <li><a href="{{ path('app_login') }}">{{ 'Se connecter'|trans }}</a></li>
+                            <li><a href="{{ path('app_register') }}">{{ 'Créer un compte patient'|trans }}</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="copyright text-center">
         <div class="container">
-            <p>© Plateforme de cabinets médicaux</p>
+            <p>{{ '© Plateforme de cabinets médicaux'|trans }}</p>
             <div class="credits">
                 Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a> &amp; <a href="https://inboxforms.com">Inbox Forms</a>
             </div>

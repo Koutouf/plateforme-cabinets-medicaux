@@ -1,0 +1,11 @@
+<h1>Bonjour {{ prenom }},</h1>
+
+<p>Vous avez demandé à réinitialiser votre mot de passe sur la Plateforme des cabinets médicaux.</p>
+
+<p>
+    <a href="{{ url('app_reset_password', {token: resetToken.token}) }}">Choisir un nouveau mot de passe</a>
+</p>
+
+<p>Ce lien expire dans {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle', 'fr') }} et ne peut servir qu'une seule fois.</p>
+
+<p>Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : votre mot de passe reste inchangé.</p>

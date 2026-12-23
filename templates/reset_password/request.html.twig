@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% form_theme requestForm 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}Mot de passe oublié{% endblock %}
+
+{% block body %}
+<div class="page-title light-background">
+    <div class="title-wrapper">
+        <h1>Mot de passe oublié</h1>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+
+                        {% for type, messages in app.flashes %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ type }}" role="alert">{{ message }}</div>
+                            {% endfor %}
+                        {% endfor %}
+
+                        <p class="text-muted">
+                            Saisissez votre adresse email : nous vous enverrons un lien pour choisir un nouveau mot de passe.
+                        </p>
+
+                        {{ form_start(requestForm, {attr: {'data-turbo': 'false', novalidate: 'novalidate'}}) }}
+                            {{ form_row(requestForm.email) }}
+                            <button class="btn btn-primary w-100" type="submit">
+                                <i class="bi bi-envelope"></i> Envoyer le lien
+                            </button>
+                        {{ form_end(requestForm) }}
+
+                        <hr>
+                        <p class="mb-0 text-center small">
+                            <a href="{{ path('app_login') }}">Retour à la connexion</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

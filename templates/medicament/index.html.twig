@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Médicaments{% endblock %}
+
+{% block body %}
+    <h1>Médicaments</h1>
+    {% for message in app.flashes('danger') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+    <a href="{{ path('app_medicament_new') }}">Ajouter</a>
+    <table class="table">
+        <tr><th>Désignation</th><th>Dosage</th><th>Forme</th><th>Actions</th></tr>
+        {% for medicament in medicaments %}
+            <tr>
+                <td>{{ medicament.designation }}</td>
+                <td>{{ medicament.dosage }}</td>
+                <td>{{ medicament.forme }}</td>
+                <td>
+                    <a href="{{ path('app_medicament_show', {id: medicament.id}) }}">Voir</a>
+                    <a href="{{ path('app_medicament_edit', {id: medicament.id}) }}">Modifier</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Aucun médicament.</td></tr>
+        {% endfor %}
+    </table>
+{% endblock %}

@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Connexion{% endblock %}
+{% block title %}{{ 'Connexion'|trans }}{% endblock %}
 
 {% block body %}
 <div class="page-title light-background">
     <div class="title-wrapper">
-        <h1>Connexion</h1>
+        <h1>{{ 'Connexion'|trans }}</h1>
     </div>
 </div>
 
@@ -14,19 +14,21 @@
         <div class="row justify-content-center">
             <div class="col-md-6 col-lg-5">
                 <div class="card shadow-sm">
-                    <div class="card-body p-4" data-controller="password-visibility">
+                    <div class="card-body p-4" data-controller="password-visibility"
+                         data-password-visibility-afficher-value="{{ 'Afficher le mot de passe'|trans }}"
+                         data-password-visibility-masquer-value="{{ 'Masquer le mot de passe'|trans }}">
 
                         {# messages flash (inscription réussie, email confirmé, lien invalide...) #}
                         {% for type, messages in app.flashes %}
                             {% for message in messages %}
-                                <div class="alert alert-{{ type }}" role="alert">{{ message }}</div>
+                                <div class="alert alert-{{ type }}" role="alert">{{ message|trans }}</div>
                             {% endfor %}
                         {% endfor %}
 
                         {% if app.user %}
                             <div class="alert alert-info">
-                                Vous êtes connecté(e) en tant que {{ app.user.userIdentifier }}.
-                                <a href="{{ path('app_logout') }}">Se déconnecter</a>
+                                {{ 'Vous êtes connecté(e) en tant que %email%.'|trans({'%email%': app.user.userIdentifier}) }}
+                                <a href="{{ path('app_logout') }}">{{ 'Se déconnecter'|trans }}</a>
                             </div>
                         {% endif %}
 
@@ -37,43 +39,43 @@
                         {# Autres erreurs (compte désactivé, email non confirmé, trop de tentatives) : bandeau rouge #}
                         {% if error and not identifiants_invalides %}
                             <div class="alert alert-danger" role="alert">
-                                {{ error.messageKey|trans(error.messageData, 'security', 'fr') }}
+                                {{ error.messageKey|trans(error.messageData, 'security') }}
                             </div>
                         {% endif %}
 
                         <form method="post" action="{{ path('app_login') }}" data-turbo="false">
                             <div class="mb-3">
-                                <label for="username" class="form-label">Adresse email</label>
+                                <label for="username" class="form-label">{{ 'Adresse email'|trans }}</label>
                                 <input type="email" value="{{ last_username }}" name="_username" id="username"
                                        class="form-control{{ identifiants_invalides ? ' is-invalid' }}" autocomplete="email" required autofocus>
                             </div>
 
                             <div class="mb-3">
-                                <label for="password" class="form-label">Mot de passe</label>
+                                <label for="password" class="form-label">{{ 'Mot de passe'|trans }}</label>
                                 <input type="password" name="_password" id="password"
                                        class="form-control{{ identifiants_invalides ? ' is-invalid' }}" autocomplete="current-password" required>
                                 {% if identifiants_invalides %}
                                     <div class="invalid-feedback">
-                                        <i class="bi bi-exclamation-circle"></i> Les données saisies sont invalides. Vérifiez votre email et votre mot de passe.
+                                        <i class="bi bi-exclamation-circle"></i> {{ 'Les données saisies sont invalides. Vérifiez votre email et votre mot de passe.'|trans }}
                                     </div>
                                 {% endif %}
                             </div>
 
                             <p class="text-end small">
-                                <a href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a>
+                                <a href="{{ path('app_forgot_password_request') }}">{{ 'Mot de passe oublié ?'|trans }}</a>
                             </p>
 
                             <input type="hidden" name="_csrf_token" data-controller="csrf-protection"
                                    value="{{ csrf_token('authenticate') }}">
 
                             <button class="btn btn-primary w-100" type="submit">
-                                <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                                <i class="bi bi-box-arrow-in-right"></i> {{ 'Se connecter'|trans }}
                             </button>
                         </form>
 
                         <hr>
                         <p class="mb-1 text-center small">
-                            Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte patient</a>
+                            {{ 'Pas encore de compte ?'|trans }} <a href="{{ path('app_register') }}">{{ 'Créer un compte patient'|trans }}</a>
                         </p>
                     </div>
                 </div>

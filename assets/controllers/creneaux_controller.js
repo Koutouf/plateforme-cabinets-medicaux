@@ -7,7 +7,8 @@ import { Controller } from '@hotwired/stimulus';
  */
 export default class extends Controller {
     static targets = ['jour', 'liste', 'debut', 'bouton', 'resume'];
-    static values = { url: String };
+    // textes traduits, fournis par Twig
+    static values = { url: String, chargement: String, aucun: String, choisi: String };
 
     async charger() {
         this.debutTarget.value = '';
@@ -20,7 +21,7 @@ export default class extends Controller {
             return;
         }
 
-        this.listeTarget.innerHTML = '<span class="text-muted">Chargement des créneaux...</span>';
+        this.afficherMessage('span', 'text-muted', this.chargementValue);
 
         const reponse = await fetch(`${this.urlValue}?jour=${encodeURIComponent(jour)}`, {
             headers: { Accept: 'application/json' },
@@ -29,7 +30,7 @@ export default class extends Controller {
 
         this.listeTarget.innerHTML = '';
         if (donnees.creneaux.length === 0) {
-            this.listeTarget.innerHTML = '<div class="alert alert-warning mb-0">Aucun créneau libre ce jour-là. Essayez une autre date.</div>';
+            this.afficherMessage('div', 'alert alert-warning mb-0', this.aucunValue);
             return;
         }
 
@@ -43,12 +44,19 @@ export default class extends Controller {
         });
     }
 
+    afficherMessage(balise, classes, texte) {
+        const element = document.createElement(balise);
+        element.className = classes;
+        element.textContent = texte;
+        this.listeTarget.replaceChildren(element);
+    }
+
     choisir(bouton, creneau) {
         this.listeTarget.querySelectorAll('button').forEach((b) => b.classList.replace('btn-primary', 'btn-outline-primary'));
         bouton.classList.replace('btn-outline-primary', 'btn-primary');
 
         this.debutTarget.value = creneau.valeur;
         this.boutonTarget.disabled = false;
-        this.resumeTarget.textContent = `Créneau choisi : ${creneau.heure}`;
+        this.resumeTarget.textContent = `${this.choisiValue} ${creneau.heure}`;
     }
 }

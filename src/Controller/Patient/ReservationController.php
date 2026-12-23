@@ -18,6 +18,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/patient')]
@@ -85,6 +86,7 @@ class ReservationController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         RendezVousRepository $rendezVousRepository,
+        TranslatorInterface $translator,
     ): Response {
         $this->verifierCabinetVisible($medecin);
         $retour = $this->redirectToRoute('app_reservation_medecin', ['id' => $medecin->getId()]);
@@ -139,12 +141,11 @@ class ReservationController extends AbstractController
             return $retour;
         }
 
-        $this->addFlash('success', sprintf(
-            'Rendez-vous demandé avec %s le %s à %s. Il sera confirmé par le cabinet.',
-            $medecin->getNomComplet(),
-            $debut->format('d/m/Y'),
-            $debut->format('H:i')
-        ));
+        $this->addFlash('success', $translator->trans('Rendez-vous demandé avec %nom% le %jour% à %heure%. Il sera confirmé par le cabinet.', [
+            '%nom%' => $medecin->getNomComplet(),
+            '%jour%' => $debut->format('d/m/Y'),
+            '%heure%' => $debut->format('H:i'),
+        ]));
 
         return $this->redirectToRoute('app_patient_accueil');
     }

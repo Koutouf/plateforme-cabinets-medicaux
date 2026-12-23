@@ -1,0 +1,22 @@
+{# Choix de la langue et du thème clair / sombre (barre du haut) #}
+{% set langues = {fr: 'Français', en: 'English', ar: 'العربية'} %}
+<div class="preferences d-flex align-items-center">
+    <form method="post" action="{{ path('app_langue', {code: app.locale}) }}" class="dropdown" data-turbo="false">
+        <button type="button" class="btn-preference" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ 'Changer de langue'|trans }}">
+            <i class="bi bi-translate"></i> <span>{{ app.locale|upper }}</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            {% for code, nom in langues %}
+                <li>
+                    <button type="submit" formaction="{{ path('app_langue', {code: code}) }}" lang="{{ code }}"
+                            class="dropdown-item {{ code == app.locale ? 'active' }}">{{ nom }}</button>
+                </li>
+            {% endfor %}
+        </ul>
+    </form>
+    <button type="button" class="btn-preference" data-controller="theme" data-action="theme#basculer"
+            aria-label="{{ 'Changer le thème clair / sombre'|trans }}" title="{{ 'Changer le thème clair / sombre'|trans }}">
+        <i class="bi bi-moon-stars icone-sombre"></i>
+        <i class="bi bi-sun icone-clair"></i>
+    </button>
+</div>

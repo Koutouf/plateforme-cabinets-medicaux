@@ -1,21 +1,21 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Prendre rendez-vous - {{ cabinet.nom }}{% endblock %}
+{% block title %}{{ 'Prendre rendez-vous'|trans }} - {{ cabinet.nom }}{% endblock %}
 
 {% block body %}
 <div class="page-title light-background">
     <div class="title-wrapper">
-        <h1>Prendre rendez-vous</h1>
-        <p>{{ cabinet.nom }} - {{ cabinet.specialite.nom }}, {{ cabinet.ville }}</p>
+        <h1>{{ 'Prendre rendez-vous'|trans }}</h1>
+        <p>{{ cabinet.nom }} - {{ cabinet.specialite.nom|trans }}, {{ cabinet.ville }}</p>
     </div>
 </div>
 
 <section class="section">
     <div class="container">
-        <h2 class="h4 mb-4">Choisissez un médecin</h2>
+        <h2 class="h4 mb-4">{{ 'Choisissez un médecin'|trans }}</h2>
 
         {% if medecins is empty %}
-            <div class="alert alert-info">Ce cabinet n'a pas encore de médecin disponible.</div>
+            <div class="alert alert-info">{{ 'Ce cabinet n\'a pas encore de médecin disponible.'|trans }}</div>
         {% endif %}
 
         <div class="row gy-4">
@@ -24,7 +24,7 @@
                     <div class="card h-100 shadow-sm text-center">
                         <div class="card-body">
                             {% if medecin.photo %}
-                                <img src="{{ asset('uploads/medecins/' ~ medecin.photo) }}" alt="Photo de {{ medecin.nomComplet }}"
+                                <img src="{{ asset('uploads/medecins/' ~ medecin.photo) }}" alt="{{ 'Photo de %nom%'|trans({'%nom%': medecin.nomComplet}) }}"
                                      class="rounded-circle mb-3" width="110" height="110" style="object-fit: cover;">
                             {% else %}
                                 <i class="bi bi-person-circle text-muted d-block mb-3" style="font-size: 5rem;"></i>
@@ -34,7 +34,7 @@
                                 <p class="small text-muted">{{ medecin.biographie|length > 120 ? medecin.biographie|slice(0, 120) ~ '...' : medecin.biographie }}</p>
                             {% endif %}
                             <a href="{{ path('app_reservation_medecin', {id: medecin.id}) }}" class="btn btn-primary">
-                                <i class="bi bi-calendar-plus"></i> Choisir un créneau
+                                <i class="bi bi-calendar-plus"></i> {{ 'Choisir un créneau'|trans }}
                             </a>
                         </div>
                     </div>
@@ -42,7 +42,7 @@
             {% endfor %}
         </div>
 
-        <p class="mt-4"><a href="{{ path('app_cabinet_public', {slug: cabinet.slug}) }}"><i class="bi bi-arrow-left"></i> Retour au cabinet</a></p>
+        <p class="mt-4"><a href="{{ path('app_cabinet_public', {slug: cabinet.slug}) }}"><i class="bi bi-arrow-left"></i> {{ 'Retour au cabinet'|trans }}</a></p>
     </div>
 </section>
 {% endblock %}

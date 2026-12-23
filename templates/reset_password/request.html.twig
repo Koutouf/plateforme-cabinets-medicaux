@@ -2,12 +2,12 @@
 
 {% form_theme requestForm 'bootstrap_5_layout.html.twig' %}
 
-{% block title %}Mot de passe oublié{% endblock %}
+{% block title %}{{ 'Mot de passe oublié'|trans }}{% endblock %}
 
 {% block body %}
 <div class="page-title light-background">
     <div class="title-wrapper">
-        <h1>Mot de passe oublié</h1>
+        <h1>{{ 'Mot de passe oublié'|trans }}</h1>
     </div>
 </div>
 
@@ -20,24 +20,24 @@
 
                         {% for type, messages in app.flashes %}
                             {% for message in messages %}
-                                <div class="alert alert-{{ type }}" role="alert">{{ message }}</div>
+                                <div class="alert alert-{{ type }}" role="alert">{{ message|trans }}</div>
                             {% endfor %}
                         {% endfor %}
 
                         <p class="text-muted">
-                            Saisissez votre adresse email : nous vous enverrons un lien pour choisir un nouveau mot de passe.
+                            {{ 'Saisissez votre adresse email : nous vous enverrons un lien pour choisir un nouveau mot de passe.'|trans }}
                         </p>
 
                         {{ form_start(requestForm, {attr: {'data-turbo': 'false', novalidate: 'novalidate'}}) }}
                             {{ form_row(requestForm.email) }}
                             <button class="btn btn-primary w-100" type="submit">
-                                <i class="bi bi-envelope"></i> Envoyer le lien
+                                <i class="bi bi-envelope"></i> {{ 'Envoyer le lien'|trans }}
                             </button>
                         {{ form_end(requestForm) }}
 
                         <hr>
                         <p class="mb-0 text-center small">
-                            <a href="{{ path('app_login') }}">Retour à la connexion</a>
+                            <a href="{{ path('app_login') }}">{{ 'Retour à la connexion'|trans }}</a>
                         </p>
                     </div>
                 </div>

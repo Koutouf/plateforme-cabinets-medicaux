@@ -8,6 +8,7 @@ use App\Repository\RendezVousRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/cabinet/statistiques')]
@@ -17,7 +18,7 @@ class StatistiquesController extends AbstractController
     use CabinetCourantTrait;
 
     #[Route('', name: 'app_cabinet_stats', methods: ['GET'])]
-    public function index(RendezVousRepository $rendezVousRepository): Response
+    public function index(RendezVousRepository $rendezVousRepository, TranslatorInterface $translator): Response
     {
         $cabinet = $this->cabinetCourant();
 
@@ -31,7 +32,7 @@ class StatistiquesController extends AbstractController
             array_keys($parMois)
         );
 
-        $libellesStatut = array_map(fn (StatutRendezVous $s) => $s->libelle(), StatutRendezVous::cases());
+        $libellesStatut = array_map(fn (StatutRendezVous $s) => $translator->trans($s->libelle()), StatutRendezVous::cases());
 
         return $this->render('cabinet/statistiques.html.twig', [
             'total' => $total,

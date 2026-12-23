@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Statistiques{% endblock %}
+{% block title %}{{ 'Statistiques'|trans }}{% endblock %}
 
 {% block body %}
 <div class="page-title light-background">
     <div class="title-wrapper">
-        <h1>Statistiques des rendez-vous</h1>
+        <h1>{{ 'Statistiques des rendez-vous'|trans }}</h1>
     </div>
 </div>
 
@@ -17,25 +17,25 @@
         <div class="row g-3 mb-4">
             <div class="col-6 col-md-3">
                 <div class="card shadow-sm text-center h-100"><div class="card-body">
-                    <div class="small text-muted">Total</div>
+                    <div class="small text-muted">{{ 'Total'|trans }}</div>
                     <div class="display-6">{{ total }}</div>
                 </div></div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="card shadow-sm text-center h-100"><div class="card-body">
-                    <div class="small text-muted">En attente</div>
+                    <div class="small text-muted">{{ 'En attente'|trans }}</div>
                     <div class="display-6 text-warning">{{ par_statut['EN_ATTENTE'] }}</div>
                 </div></div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="card shadow-sm text-center h-100"><div class="card-body">
-                    <div class="small text-muted">Confirmés</div>
+                    <div class="small text-muted">{{ 'Confirmés'|trans }}</div>
                     <div class="display-6 text-success">{{ par_statut['CONFIRME'] }}</div>
                 </div></div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="card shadow-sm text-center h-100"><div class="card-body">
-                    <div class="small text-muted">Taux d'annulation</div>
+                    <div class="small text-muted">{{ 'Taux d\'annulation'|trans }}</div>
                     <div class="display-6">{{ taux_annulation }} %</div>
                 </div></div>
             </div>
@@ -44,21 +44,21 @@
         <div class="row g-4">
             <div class="col-lg-7">
                 <div class="card shadow-sm h-100"><div class="card-body">
-                    <h2 class="h6">Rendez-vous par mois (6 derniers mois, hors annulés)</h2>
+                    <h2 class="h6">{{ 'Rendez-vous par mois (6 derniers mois, hors annulés)'|trans }}</h2>
                     <canvas data-controller="graphique"
                             data-graphique-type-value="bar"
-                            data-graphique-titre-value="Rendez-vous"
+                            data-graphique-titre-value="{{ 'Rendez-vous'|trans }}"
                             data-graphique-labels-value="{{ graph_mois.labels|json_encode }}"
                             data-graphique-valeurs-value="{{ graph_mois.valeurs|json_encode }}"></canvas>
                 </div></div>
             </div>
             <div class="col-lg-5">
                 <div class="card shadow-sm h-100"><div class="card-body">
-                    <h2 class="h6">Répartition par statut</h2>
+                    <h2 class="h6">{{ 'Répartition par statut'|trans }}</h2>
                     <canvas data-controller="graphique"
                             data-graphique-type-value="doughnut"
                             data-graphique-couleurs-value="{{ ['#ffc107', '#198754', '#6c757d', '#0dcaf0']|json_encode }}"
-                            data-graphique-titre-value="Rendez-vous"
+                            data-graphique-titre-value="{{ 'Rendez-vous'|trans }}"
                             data-graphique-labels-value="{{ graph_statut.labels|json_encode }}"
                             data-graphique-valeurs-value="{{ graph_statut.valeurs|json_encode }}"></canvas>
                 </div></div>
@@ -66,9 +66,9 @@
         </div>
 
         <div class="card shadow-sm mt-4"><div class="card-body">
-            <h2 class="h6">Rendez-vous par médecin (hors annulés)</h2>
+            <h2 class="h6">{{ 'Rendez-vous par médecin (hors annulés)'|trans }}</h2>
             {% if par_medecin is empty %}
-                <p class="text-muted mb-0">Pas encore de données.</p>
+                <p class="text-muted mb-0">{{ 'Pas encore de données.'|trans }}</p>
             {% else %}
                 <table class="table table-sm mb-0">
                     <tbody>

@@ -1,4 +1,4 @@
-# Plateforme-cabinets-médicaux
+# Plateforme multi-cabinets médicaux
 
 Application web Symfony 7.4 permettant à tout cabinet médical (cardiologie, dermatologie, pédiatrie, dentisterie...) de s'inscrire et de gérer ses médecins, ses rendez-vous, ses dossiers médicaux et ses ordonnances. Les patients trouvent un cabinet dans l'annuaire public et réservent en ligne.
 

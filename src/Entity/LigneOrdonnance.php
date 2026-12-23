@@ -50,7 +50,7 @@ class LigneOrdonnance
         return $this->qteParJour;
     }
 
-    public function setQteParJour(int $qteParJour): static
+    public function setQteParJour(?int $qteParJour): static
     {
         $this->qteParJour = $qteParJour;
 
@@ -62,7 +62,7 @@ class LigneOrdonnance
         return $this->dureeJours;
     }
 
-    public function setDureeJours(int $dureeJours): static
+    public function setDureeJours(?int $dureeJours): static
     {
         $this->dureeJours = $dureeJours;
 
@@ -74,7 +74,7 @@ class LigneOrdonnance
         return $this->repas;
     }
 
-    public function setRepas(Repas $repas): static
+    public function setRepas(?Repas $repas): static
     {
         $this->repas = $repas;
 

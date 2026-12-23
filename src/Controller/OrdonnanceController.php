@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Cabinet;
+use App\Entity\LigneOrdonnance;
+use App\Entity\Ordonnance;
+use App\Entity\RendezVous;
+use App\Entity\User;
+use App\Form\OrdonnanceType;
+use App\Repository\MedicamentRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[Route('/cabinet/ordonnances')]
+#[IsGranted('ROLE_CABINET')]
+final class OrdonnanceController extends AbstractController
+{
+    
+    #[Route('', name: 'app_ordonnance_index', methods: ['GET'])]
+    public function index(\App\Repository\OrdonnanceRepository $ordonnances, \App\Repository\RendezVousRepository $rendezVous): Response
+    {
+        $cabinet = $this->cabinet();
+
+        return $this->render('ordonnance/index.html.twig', [
+            'ordonnances' => $ordonnances->findBy(['cabinet' => $cabinet], ['dateEmission' => 'DESC']),
+            'rendez_vous' => $rendezVous->findBy([
+                'cabinet' => $cabinet,
+                'statut' => [\App\Enum\StatutRendezVous::CONFIRME, \App\Enum\StatutRendezVous::TERMINE],
+            ], ['dateHeureDebut' => 'DESC']),
+        ]);
+    }
+    #[Route('/nouvelle/{id<\d+>}', name: 'app_ordonnance_new', methods: ['GET', 'POST'])]
+    public function new(RendezVous $rdv, Request $request, MedicamentRepository $medicaments, EntityManagerInterface $em): Response
+    {
+        $cabinet = $this->cabinet();
+        if ($rdv->getCabinet() !== $cabinet) {
+            throw $this->createNotFoundException();
+        }
+
+        $ordonnance = (new Ordonnance())->setRendezVous($rdv)->setMedecin($rdv->getMedecin());
+        if (!$ordonnance->isRendezVousEligible()) {
+            throw $this->createAccessDeniedException('Rendez-vous non confirmé.');
+        }
+        $ordonnance->addLigne(new LigneOrdonnance());
+
+        $form = $this->createForm(OrdonnanceType::class, $ordonnance, [
+            'medicaments' => $medicaments->findBy(['cabinet' => $cabinet], ['designation' => 'ASC']),
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($ordonnance);
+            $em->flush();
+
+            return $this->redirectToRoute('app_ordonnance_show', ['id' => $ordonnance->getId()], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('ordonnance/new.html.twig', ['form' => $form, 'rdv' => $rdv]);
+    }
+
+    #[Route('/{id<\d+>}', name: 'app_ordonnance_show', methods: ['GET'])]
+    public function show(Ordonnance $ordonnance): Response
+    {
+        if ($ordonnance->getCabinet() !== $this->cabinet()) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('ordonnance/show.html.twig', ['ordonnance' => $ordonnance]);
+    }
+
+    private function cabinet(): Cabinet
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User || null === $user->getCabinet()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $user->getCabinet();
+    }
+}

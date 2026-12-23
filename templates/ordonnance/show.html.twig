@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ordonnance n° {{ ordonnance.id }}{% endblock %}
+
+{% block stylesheets %}
+<style>
+    @media print {
+        #header, #footer, #scroll-top, .page-title, .sf-toolbar { display: none !important; }
+        .section { padding: 0 !important; }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+{% set cabinet = ordonnance.cabinet %}
+{% set patient = ordonnance.rendezVous.patient %}
+
+<div class="page-title light-background"><div class="title-wrapper"><h1>Ordonnance</h1></div></div>
+<section class="section">
+    <div class="container">
+        <div class="d-print-none">
+            {% include 'cabinet/_menu.html.twig' with {actif: 'ordonnances'} %}
+            <div class="d-flex justify-content-between mb-3">
+                <a href="{{ path('app_ordonnance_index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
+                <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimer</button>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mx-auto" style="max-width: 800px;">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex flex-wrap justify-content-between border-bottom border-primary border-2 pb-3 mb-4">
+                    <div>
+                        <h2 class="h4 text-primary mb-1">{{ cabinet.nom }}</h2>
+                        <div>{{ cabinet.specialite.nom }}</div>
+                        <div>Dr {{ ordonnance.medecin.nomComplet }}</div>
+                    </div>
+                    <div class="text-end small">
+                        <div>{{ cabinet.adresse }}, {{ cabinet.ville }}</div>
+                        <div>Tél. : {{ cabinet.telephone }}</div>
+                        <div>{{ cabinet.email }}</div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between mb-4">
+                    <div>
+                        <strong>Patient :</strong> {{ patient.nomComplet }}
+                        {% if patient.dateNaissance %}<br><strong>Né(e) le :</strong> {{ patient.dateNaissance|date('d/m/Y') }}{% endif %}
+                    </div>
+                    <div>Le {{ ordonnance.dateEmission|date('d/m/Y') }}</div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead class="table-light">
+                            <tr><th>Médicament</th><th>Par jour</th><th>Durée</th><th>Repas</th><th>Total</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for ligne in ordonnance.lignes %}
+                                <tr>
+                                    <td><strong>{{ ligne.medicament.designation }}</strong></td>
+                                    <td>{{ ligne.qteParJour }}</td>
+                                    <td>{{ ligne.dureeJours }} j</td>
+                                    <td>{{ ligne.repas.name == 'AVANT' ? 'Avant' : 'Après' }}</td>
+                                    <td>{{ ligne.quantiteTotale }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if ordonnance.examensPrescrits %}
+                    <h3 class="h6 mt-4">Examens prescrits</h3>
+                    <p>{{ ordonnance.examensPrescrits|nl2br }}</p>
+                {% endif %}
+
+                {% if ordonnance.remarques %}
+                    <h3 class="h6 mt-4">Remarques</h3>
+                    <p>{{ ordonnance.remarques|nl2br }}</p>
+                {% endif %}
+
+                <div class="text-end mt-5 pt-4">Signature et cachet</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

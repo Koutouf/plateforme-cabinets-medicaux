@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}Nouvelle ordonnance{% endblock %}
+
+{% block body %}
+<div class="page-title light-background"><div class="title-wrapper"><h1>Nouvelle ordonnance</h1></div></div>
+<section class="section">
+    <div class="container">
+        {% include 'cabinet/_menu.html.twig' with {actif: 'ordonnances'} %}
+        <p>Patient : {{ rdv.patient.nomComplet }}, le {{ rdv.dateHeureDebut|date('d/m/Y') }}</p>
+
+        {{ form_start(form, {attr: {'data-turbo': 'false'}}) }}
+            {{ form_errors(form) }}
+            <div id="lignes" data-index="{{ form.lignes|length }}" data-prototype="{{ form_row(form.lignes.vars.prototype)|e('html_attr') }}">
+                {% for ligne in form.lignes %}
+                    <div class="ligne card card-body mb-3">
+                        {{ form_row(ligne) }}
+                        <button type="button" class="btn btn-sm btn-outline-danger retirer">Retirer</button>
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="button" id="ajouter" class="btn btn-outline-primary mb-3">Ajouter une ligne</button>
+            {{ form_row(form.examensPrescrits) }}
+            {{ form_row(form.remarques) }}
+            <button class="btn btn-primary">Enregistrer</button>
+        {{ form_end(form) }}
+    </div>
+</section>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    (() => {
+        const zone = document.getElementById('lignes');
+        document.getElementById('ajouter').addEventListener('click', () => {
+            const bloc = document.createElement('div');
+            bloc.className = 'ligne card card-body mb-3';
+            bloc.innerHTML = zone.dataset.prototype.replace(/__name__/g, zone.dataset.index++)
+                + '<button type="button" class="btn btn-sm btn-outline-danger retirer">Retirer</button>';
+            zone.appendChild(bloc);
+        });
+        zone.addEventListener('click', (e) => {
+            if (e.target.classList.contains('retirer')) e.target.closest('.ligne').remove();
+        });
+    })();
+</script>
+{% endblock %}

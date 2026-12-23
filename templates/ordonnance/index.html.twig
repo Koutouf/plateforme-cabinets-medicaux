@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ordonnances{% endblock %}
+
+{% block body %}
+<div class="page-title light-background"><div class="title-wrapper"><h1>Ordonnances</h1></div></div>
+<section class="section">
+    <div class="container">
+        {% include 'cabinet/_menu.html.twig' with {actif: 'ordonnances'} %}
+
+        <h2 class="h5">Créer depuis un rendez-vous</h2>
+        <ul class="list-group mb-4">
+            {% for rdv in rendez_vous %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ rdv.patient.nomComplet }}, {{ rdv.dateHeureDebut|date('d/m/Y H:i') }}</span>
+                    <a data-turbo="false" class="btn btn-sm btn-primary" href="{{ path('app_ordonnance_new', {id: rdv.id}) }}">Créer</a>
+                </li>
+            {% else %}
+                <li class="list-group-item">Aucun rendez-vous confirmé ou terminé.</li>
+            {% endfor %}
+        </ul>
+
+        <h2 class="h5">Ordonnances émises</h2>
+        <ul class="list-group">
+            {% for o in ordonnances %}
+                <li class="list-group-item">
+                    <a href="{{ path('app_ordonnance_show', {id: o.id}) }}">{{ o.rendezVous.patient.nomComplet }}, {{ o.dateEmission|date('d/m/Y') }}</a>
+                </li>
+            {% else %}
+                <li class="list-group-item">Aucune ordonnance.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endblock %}

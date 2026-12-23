@@ -4,7 +4,7 @@
 
 {% block body %}
 <div class="page-title light-background"><div class="title-wrapper"><h1>Médicaments</h1></div></div>
-<section class="section"><div class="container">
+<section class="section"><div class="container">{% include 'cabinet/_menu.html.twig' with {actif: 'medicaments'} %}
     {% for message in app.flashes('danger') %}
         <div class="alert alert-danger">{{ message }}</div>
     {% endfor %}

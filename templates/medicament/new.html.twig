@@ -4,7 +4,7 @@
 
 {% block body %}
 <div class="page-title light-background"><div class="title-wrapper"><h1>Nouveau médicament</h1></div></div>
-<section class="section"><div class="container"><div class="row justify-content-center"><div class="col-lg-8"><div class="card shadow-sm"><div class="card-body">
+<section class="section"><div class="container">{% include 'cabinet/_menu.html.twig' with {actif: 'medicaments'} %}<div class="row justify-content-center"><div class="col-lg-8"><div class="card shadow-sm"><div class="card-body">
 
     {{ include('medicament/_form.html.twig') }}
 </div></div>

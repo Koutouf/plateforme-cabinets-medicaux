@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Cabinet;
 use App\Entity\LigneOrdonnance;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -40,4 +41,19 @@ class LigneOrdonnanceRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    /** @return int[] identifiants des médicaments du cabinet déjà prescrits dans une ordonnance */
+    public function idsMedicamentsPrescrits(Cabinet $cabinet): array
+    {
+        $ids = $this->createQueryBuilder('l')
+            ->select('IDENTITY(l.medicament)')
+            ->distinct()
+            ->join('l.medicament', 'm')
+            ->andWhere('m.cabinet = :cabinet')
+            ->setParameter('cabinet', $cabinet)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_map('intval', $ids);
+    }
 }

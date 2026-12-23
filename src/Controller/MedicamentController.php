@@ -20,10 +20,11 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class MedicamentController extends AbstractController
 {
     #[Route('', name: 'app_medicament_index', methods: ['GET'])]
-    public function index(MedicamentRepository $repository): Response
+    public function index(MedicamentRepository $repository, LigneOrdonnanceRepository $lignes): Response
     {
         return $this->render('medicament/index.html.twig', [
             'medicaments' => $repository->findBy(['cabinet' => $this->cabinet()], ['designation' => 'ASC']),
+            'utilises' => $lignes->idsMedicamentsPrescrits($this->cabinet()),
         ]);
     }
 

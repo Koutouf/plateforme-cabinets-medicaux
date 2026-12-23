@@ -3,12 +3,13 @@
 {% block title %}Médicaments{% endblock %}
 
 {% block body %}
-    <h1>Médicaments</h1>
+<div class="page-title light-background"><div class="title-wrapper"><h1>Médicaments</h1></div></div>
+<section class="section"><div class="container">
     {% for message in app.flashes('danger') %}
         <div class="alert alert-danger">{{ message }}</div>
     {% endfor %}
-    <a href="{{ path('app_medicament_new') }}">Ajouter</a>
-    <table class="table">
+    <a href="{{ path('app_medicament_new') }}" class="btn btn-primary mb-3">Ajouter</a>
+    <table class="table align-middle">
         <tr><th>Désignation</th><th>Dosage</th><th>Forme</th><th>Actions</th></tr>
         {% for medicament in medicaments %}
             <tr>
@@ -16,12 +17,14 @@
                 <td>{{ medicament.dosage }}</td>
                 <td>{{ medicament.forme }}</td>
                 <td>
-                    <a href="{{ path('app_medicament_show', {id: medicament.id}) }}">Voir</a>
-                    <a href="{{ path('app_medicament_edit', {id: medicament.id}) }}">Modifier</a>
+                    <a href="{{ path('app_medicament_show', {id: medicament.id}) }}" class="btn btn-sm btn-outline-primary">Voir</a>
+                    <a href="{{ path('app_medicament_edit', {id: medicament.id}) }}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+{% if medicament.id in utilises %}<span class="badge bg-secondary">Prescrit</span>{% else %}{{ include('medicament/_delete_form.html.twig') }}{% endif %}
                 </td>
             </tr>
         {% else %}
             <tr><td colspan="4">Aucun médicament.</td></tr>
         {% endfor %}
     </table>
+</div></section>
 {% endblock %}

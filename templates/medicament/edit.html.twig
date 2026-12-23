@@ -1,13 +1,15 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit Medicament{% endblock %}
+{% block title %}Modifier le médicament{% endblock %}
 
 {% block body %}
-    <h1>Edit Medicament</h1>
+<div class="page-title light-background"><div class="title-wrapper"><h1>Modifier le médicament</h1></div></div>
+<section class="section"><div class="container"><div class="row justify-content-center"><div class="col-lg-8"><div class="card shadow-sm"><div class="card-body">
 
-    {{ include('medicament/_form.html.twig', {'button_label': 'Update'}) }}
+    {{ include('medicament/_form.html.twig', {'button_label': 'Enregistrer'}) }}
+</div></div>
 
-    <a href="{{ path('app_medicament_index') }}">back to list</a>
+    <a href="{{ path('app_medicament_index') }}" class="btn btn-outline-secondary mt-3">Retour à la liste</a>
 
-    {{ include('medicament/_delete_form.html.twig') }}
+</div></div></div></section>
 {% endblock %}

@@ -13,6 +13,21 @@ export default class extends Controller {
     static values = { type: String, labels: Array, valeurs: Array, titre: String, couleurs: Array };
 
     connect() {
+        this.dessiner();
+        // le bouton clair / sombre envoie "theme:change" : on redessine avec les bonnes couleurs
+        this.redessiner = () => {
+            this.graphique.destroy();
+            this.dessiner();
+        };
+        document.addEventListener('theme:change', this.redessiner);
+    }
+
+    dessiner() {
+        const styles = getComputedStyle(document.documentElement);
+        const texte = styles.getPropertyValue('--default-color').trim();
+        const grille = styles.getPropertyValue('--bs-border-color').trim();
+        const police = getComputedStyle(this.element).fontFamily;
+
         this.graphique = new Chart(this.element, {
             type: this.typeValue,
             data: {
@@ -26,13 +41,19 @@ export default class extends Controller {
             },
             options: {
                 responsive: true,
-                plugins: { legend: { display: this.typeValue !== 'bar' } },
-                scales: this.typeValue === 'bar' ? { y: { beginAtZero: true, ticks: { precision: 0 } } } : {},
+                color: texte,
+                font: { family: police },
+                plugins: { legend: { display: this.typeValue !== 'bar', labels: { color: texte } } },
+                scales: this.typeValue === 'bar' ? {
+                    x: { ticks: { color: texte }, grid: { color: grille } },
+                    y: { beginAtZero: true, ticks: { precision: 0, color: texte }, grid: { color: grille } },
+                } : {},
             },
         });
     }
 
     disconnect() {
+        document.removeEventListener('theme:change', this.redessiner);
         this.graphique?.destroy();
     }
 }

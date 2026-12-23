@@ -13,6 +13,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/cabinet/rendez-vous')]
@@ -31,7 +32,7 @@ class RendezVousController extends AbstractController
         $statut = StatutRendezVous::tryFrom($request->query->getString('statut'));
         $medecin = null;
         foreach ($medecins as $m) {
-            if ($m->getId() === $request->query->getInt('medecin')) {
+            if ($m->getId() === (int) $request->query->getString('medecin')) {
                 $medecin = $m; // seulement un médecin DE CE cabinet
             }
         }
@@ -48,7 +49,7 @@ class RendezVousController extends AbstractController
     }
 
     #[Route('/{id}/{action}', name: 'app_cabinet_rdv_action', requirements: ['id' => '\d+', 'action' => 'confirmer|annuler|terminer'], methods: ['POST'])]
-    public function action(RendezVous $rdv, string $action, Request $request, EntityManagerInterface $entityManager): Response
+    public function action(RendezVous $rdv, string $action, Request $request, EntityManagerInterface $entityManager, TranslatorInterface $translator): Response
     {
         // le gérant ne peut agir que sur les RDV de SON cabinet
         $this->denyAccessUnlessGranted(RendezVousVoter::VIEW, $rdv);
@@ -64,7 +65,9 @@ class RendezVousController extends AbstractController
                 'terminer' => $this->terminer($rdv),
             };
             $entityManager->flush();
-            $this->addFlash('success', 'Rendez-vous mis à jour : '.$rdv->getStatut()->libelle().'.');
+            $this->addFlash('success', $translator->trans('Rendez-vous mis à jour : %statut%.', [
+                '%statut%' => $translator->trans($rdv->getStatut()->libelle()),
+            ]));
         } catch (\LogicException $e) {
             // transition interdite (ex. terminer un RDV en attente)
             $this->addFlash('danger', $e->getMessage());

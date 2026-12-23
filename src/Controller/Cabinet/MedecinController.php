@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/cabinet/medecins')]
@@ -77,7 +78,7 @@ class MedecinController extends AbstractController
     }
 
     #[Route('/{id}/modifier', name: 'app_cabinet_medecin_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function edit(Request $request, Medecin $medecin): Response
+    public function edit(Request $request, Medecin $medecin, TranslatorInterface $translator): Response
     {
         $this->verifierMedecinDuCabinet($medecin);
 
@@ -96,7 +97,7 @@ class MedecinController extends AbstractController
         return $this->render('cabinet/medecin/form.html.twig', [
             'form' => $form,
             'medecin' => $medecin,
-            'titre' => 'Modifier '.$medecin->getNomComplet(),
+            'titre' => $translator->trans('Modifier %nom%', ['%nom%' => $medecin->getNomComplet()]),
         ]);
     }
 

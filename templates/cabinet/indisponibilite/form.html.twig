@@ -2,12 +2,12 @@
 
 {% form_theme form 'bootstrap_5_layout.html.twig' %}
 
-{% block title %}{{ titre }}{% endblock %}
+{% block title %}{{ titre|trans }}{% endblock %}
 
 {% block body %}
 <div class="page-title light-background">
     <div class="title-wrapper">
-        <h1>{{ titre }}</h1>
+        <h1>{{ titre|trans }}</h1>
         <p>{{ medecin.nomComplet }}</p>
     </div>
 </div>
@@ -28,8 +28,8 @@
                             </div>
                             {{ form_row(form.motif) }}
                             <div class="d-flex gap-2">
-                                <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
-                                <a href="{{ path('app_cabinet_indispo_index', {medecinId: medecin.id}) }}" class="btn btn-outline-secondary">Annuler</a>
+                                <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> {{ 'Enregistrer'|trans }}</button>
+                                <a href="{{ path('app_cabinet_indispo_index', {medecinId: medecin.id}) }}" class="btn btn-outline-secondary">{{ 'Annuler'|trans }}</a>
                             </div>
                         {{ form_end(form) }}
                     </div>

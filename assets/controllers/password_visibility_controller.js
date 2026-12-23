@@ -12,6 +12,12 @@ import { Controller } from '@hotwired/stimulus';
  *   (la confirmation du mot de passe doit être retapée à la main).
  */
 export default class extends Controller {
+    // textes traduits, fournis par Twig
+    static values = {
+        afficher: { type: String, default: 'Afficher le mot de passe' },
+        masquer: { type: String, default: 'Masquer le mot de passe' },
+    };
+
     connect() {
         this.element.querySelectorAll('input[type="password"]').forEach((input) => {
             if (input.dataset.oeilAjoute) {
@@ -44,14 +50,14 @@ export default class extends Controller {
             const bouton = document.createElement('button');
             bouton.type = 'button';
             bouton.className = 'btn btn-outline-secondary';
-            bouton.setAttribute('aria-label', 'Afficher le mot de passe');
+            bouton.setAttribute('aria-label', this.afficherValue);
             bouton.innerHTML = '<i class="bi bi-eye"></i>';
             groupe.appendChild(bouton);
 
             bouton.addEventListener('click', () => {
                 const masque = input.type === 'password';
                 input.type = masque ? 'text' : 'password';
-                bouton.setAttribute('aria-label', masque ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+                bouton.setAttribute('aria-label', masque ? this.masquerValue : this.afficherValue);
                 bouton.querySelector('i').className = masque ? 'bi bi-eye-slash' : 'bi bi-eye';
             });
         });

@@ -2,7 +2,7 @@
 
 {% form_theme form 'bootstrap_5_layout.html.twig' %}
 
-{% block title %}{{ titre }}{% endblock %}
+{% block title %}{{ titre|trans }}{% endblock %}
 
 {% block stylesheets %}
 <style>
@@ -18,7 +18,7 @@
 {% block body %}
 <div class="page-title light-background">
     <div class="title-wrapper">
-        <h1>{{ titre }}</h1>
+        <h1>{{ titre|trans }}</h1>
     </div>
 </div>
 
@@ -32,7 +32,7 @@
                     <div class="card-body p-4" data-controller="photo-cropper">
                         {% if medecin.photo %}
                             <div class="text-center mb-3">
-                                <img src="{{ asset('uploads/medecins/' ~ medecin.photo) }}" alt="Photo actuelle"
+                                <img src="{{ asset('uploads/medecins/' ~ medecin.photo) }}" alt="{{ 'Photo actuelle'|trans }}"
                                      class="rounded-circle" width="96" height="96" style="object-fit: cover;">
                             </div>
                         {% endif %}
@@ -49,9 +49,9 @@
                             {# zone de recadrage : apparaît quand une photo est choisie #}
                             <div class="mb-3 d-none text-center" data-photo-cropper-target="zone">
                                 <div class="zone-recadrage">
-                                    <img data-photo-cropper-target="image" alt="Aperçu de la photo">
+                                    <img data-photo-cropper-target="image" alt="{{ 'Aperçu de la photo'|trans }}">
                                 </div>
-                                <p class="small text-muted mt-2 mb-1">Déplacez la photo et zoomez pour la placer dans le cercle.</p>
+                                <p class="small text-muted mt-2 mb-1">{{ 'Déplacez la photo et zoomez pour la placer dans le cercle.'|trans }}</p>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" data-action="photo-cropper#zoomer" data-photo-cropper-pas-param="0.1">
                                     <i class="bi bi-zoom-in"></i>
                                 </button>
@@ -61,8 +61,8 @@
                             </div>
 
                             <div class="d-flex gap-2">
-                                <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
-                                <a href="{{ path('app_cabinet_medecin_index') }}" class="btn btn-outline-secondary">Annuler</a>
+                                <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> {{ 'Enregistrer'|trans }}</button>
+                                <a href="{{ path('app_cabinet_medecin_index') }}" class="btn btn-outline-secondary">{{ 'Annuler'|trans }}</a>
                             </div>
                         {{ form_end(form) }}
                     </div>

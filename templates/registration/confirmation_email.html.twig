@@ -1,16 +1,18 @@
-<h1>Bonjour {{ prenom }},</h1>
+<div dir="{{ app.locale == 'ar' ? 'rtl' : 'ltr' }}" lang="{{ app.locale }}">
+<h1>{{ 'Bonjour %prenom%,'|trans({'%prenom%': prenom}) }}</h1>
 
 <p>
-    Merci pour votre inscription sur la Plateforme des cabinets médicaux.
-    Pour activer votre compte, confirmez votre adresse email en cliquant sur ce lien :
+    {{ 'Merci pour votre inscription sur la Plateforme des cabinets médicaux.'|trans }}
+    {{ 'Pour activer votre compte, confirmez votre adresse email en cliquant sur ce lien :'|trans }}
 </p>
 
 <p>
-    <a href="{{ signedUrl }}">Confirmer mon adresse email</a>
+    <a href="{{ signedUrl }}">{{ 'Confirmer mon adresse email'|trans }}</a>
 </p>
 
 <p>
-    Ce lien expire dans {{ expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle', 'fr') }}.
+    {{ 'Ce lien expire dans %duree%.'|trans({'%duree%': expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle')}) }}
 </p>
 
-<p>Si vous n'êtes pas à l'origine de cette inscription, ignorez simplement cet email.</p>
+<p>{{ 'Si vous n\'êtes pas à l\'origine de cette inscription, ignorez simplement cet email.'|trans }}</p>
+</div>

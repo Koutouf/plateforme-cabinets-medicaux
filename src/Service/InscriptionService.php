@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Inscription d'un utilisateur : hachage du mot de passe, rôle, enregistrement
@@ -23,6 +24,7 @@ class InscriptionService
         private EntityManagerInterface $entityManager,
         private UserPasswordHasherInterface $passwordHasher,
         private EmailVerifier $emailVerifier,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -46,7 +48,8 @@ class InscriptionService
             (new TemplatedEmail())
                 ->from(new Address('noreply@cabinets-medicaux.test', 'Plateforme Cabinets Medicaux'))
                 ->to((string) $user->getEmail())
-                ->subject('Confirmez votre adresse email')
+                ->subject($this->translator->trans('Confirmez votre adresse email'))
+                ->locale($this->translator->getLocale())
                 ->htmlTemplate('registration/confirmation_email.html.twig')
                 ->context(['prenom' => $user->getPrenom()])
         );

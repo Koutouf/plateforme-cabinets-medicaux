@@ -2,12 +2,12 @@
 
 {% form_theme resetForm 'bootstrap_5_layout.html.twig' %}
 
-{% block title %}Nouveau mot de passe{% endblock %}
+{% block title %}{{ 'Nouveau mot de passe'|trans }}{% endblock %}
 
 {% block body %}
 <div class="page-title light-background">
     <div class="title-wrapper">
-        <h1>Choisissez un nouveau mot de passe</h1>
+        <h1>{{ 'Choisissez un nouveau mot de passe'|trans }}</h1>
     </div>
 </div>
 
@@ -16,12 +16,14 @@
         <div class="row justify-content-center">
             <div class="col-md-6 col-lg-5">
                 <div class="card shadow-sm">
-                    <div class="card-body p-4" data-controller="password-visibility">
+                    <div class="card-body p-4" data-controller="password-visibility"
+                         data-password-visibility-afficher-value="{{ 'Afficher le mot de passe'|trans }}"
+                         data-password-visibility-masquer-value="{{ 'Masquer le mot de passe'|trans }}">
                         {{ form_start(resetForm, {attr: {'data-turbo': 'false', novalidate: 'novalidate'}}) }}
                             {{ form_row(resetForm.plainPassword.first) }}
                             {{ form_row(resetForm.plainPassword.second) }}
                             <button class="btn btn-primary w-100" type="submit">
-                                <i class="bi bi-shield-lock"></i> Enregistrer le mot de passe
+                                <i class="bi bi-shield-lock"></i> {{ 'Enregistrer le mot de passe'|trans }}
                             </button>
                         {{ form_end(resetForm) }}
                     </div>

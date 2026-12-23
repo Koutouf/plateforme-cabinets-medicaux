@@ -1,11 +1,261 @@
 {% extends 'base.html.twig' %}
 
+{% block stylesheets %}
+    <link href="{{ asset('styles/accueil.css') }}" rel="stylesheet">
+{% endblock %}
+
 {% block body %}
-<div class="page-title light-background">
-    <div class="title-wrapper">
-        <h1>Votre santé, à portée de clic</h1>
-        <p>Trouvez un cabinet médical par spécialité et par ville.</p>
-        <a class="btn btn-primary mt-3" href="{{ path('app_annuaire') }}">Voir les cabinets</a>
+{% set img = 'medicare/img/health/' %}
+
+{# ---------- Grand bandeau : photos défilantes ---------- #}
+<section id="hero" class="hero section">
+    <div class="hero-slider swiper init-swiper" aria-hidden="true">
+        <script type="application/json" class="swiper-config">
+            {"loop": true, "speed": 1200, "effect": "fade", "autoplay": {"delay": 4500, "disableOnInteraction": false}}
+        </script>
+        <div class="swiper-wrapper">
+            {% for photo in ['showcase-11', 'consultation-3', 'showcase-7', 'pediatrics-2', 'surgery-2'] %}
+                <div class="swiper-slide" style="background-image: url('{{ asset(img ~ photo ~ '.webp') }}');"></div>
+            {% endfor %}
+        </div>
+        <div class="slide-overlay"></div>
     </div>
-</div>
+
+    <div class="container">
+        <div class="row gy-5 align-items-center">
+            <div class="col-lg-7">
+                <div class="hero-content">
+                    <span class="hero-badge"><span class="badge-dot"></span> {{ 'Prise de rendez-vous en ligne'|trans }}</span>
+                    <h1 class="hero-headline">{{ 'Votre santé, à portée de clic'|trans }}</h1>
+                    <p class="hero-subtext">{{ 'Trouvez un cabinet près de chez vous, choisissez un créneau libre et réservez en quelques clics.'|trans }}</p>
+                    <div class="action-row">
+                        <a href="{{ path('app_annuaire') }}" class="btn btn-solid">{{ 'Prendre rendez-vous'|trans }}</a>
+                        <a href="#etapes" class="btn btn-outline"><i class="bi bi-play-circle"></i> {{ 'Comment ça marche'|trans }}</a>
+                    </div>
+                    <ul class="meta-row">
+                        <li><a class="meta-link" href="{{ path('app_annuaire') }}"><i class="bi bi-hospital"></i> {{ 'Voir les cabinets'|trans }}</a></li>
+                        <li><a class="meta-link" href="#questions"><i class="bi bi-chat-dots"></i> {{ 'Questions fréquentes'|trans }}</a></li>
+                        {% if app.user %}
+                            <li><a class="meta-link" href="{{ path('app_apres_connexion') }}"><i class="bi bi-person-circle"></i> {{ 'Mon espace'|trans }}</a></li>
+                        {% else %}
+                            <li><a class="meta-link" href="{{ path('app_login') }}"><i class="bi bi-person-badge"></i> {{ 'Se connecter'|trans }}</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="info-stack">
+                    <form method="get" action="{{ path('app_annuaire') }}" class="info-card">
+                        <h2 class="h6 mb-3">{{ 'Rechercher un cabinet'|trans }}</h2>
+                        <select name="specialite" class="form-select mb-2" aria-label="{{ 'Spécialité'|trans }}">
+                            <option value="">{{ 'Toutes les spécialités'|trans }}</option>
+                            {% for s in specialites %}
+                                <option value="{{ s.id }}">{{ s.nom|trans }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="d-flex gap-2">
+                            <input type="text" name="ville" class="form-control" placeholder="{{ 'Ville'|trans }}" aria-label="{{ 'Ville'|trans }}">
+                            <button class="btn btn-primary text-nowrap"><i class="bi bi-search"></i> {{ 'Rechercher'|trans }}</button>
+                        </div>
+                    </form>
+
+                    <div class="info-card stats-card">
+                        <div class="stat-cell"><span class="stat-number">{{ cabinets|length }}</span><span class="stat-label">{{ 'Cabinets'|trans }}</span></div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-cell"><span class="stat-number">{{ nb_medecins }}</span><span class="stat-label">{{ 'Médecins inscrits'|trans }}</span></div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-cell"><span class="stat-number">{{ specialites|length }}</span><span class="stat-label">{{ 'Spécialités'|trans }}</span></div>
+                    </div>
+
+                    <div class="info-card emergency-card">
+                        <span class="card-icon"><i class="bi bi-telephone-fill"></i></span>
+                        <div class="card-meta">
+                            <span class="card-label">{{ 'En cas d\'urgence, appelez le SAMU'|trans }}</span>
+                            <span class="card-value"><bdi>190</bdi></span>
+                        </div>
+                        <a href="tel:190" class="card-action" aria-label="{{ 'Appeler le 190'|trans }}"><i class="bi bi-arrow-up-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ---------- Spécialités ---------- #}
+{% if specialites is not empty %}
+{% set photos = {
+    'Cardiologie': 'cardiology-3', 'Dermatologie': 'consultation-4', 'Pédiatrie': 'pediatrics-4',
+    'Neurologie': 'neurology-3', 'Orthopédie': 'orthopedics-1', 'Ophtalmologie': 'showcase-11'
+} %}
+<section id="specialites" class="section">
+    <div class="container section-title" data-aos="fade-up">
+        <h2>{{ 'Spécialités'|trans }}</h2>
+        <p>{{ 'Trouvez le bon médecin selon votre besoin'|trans }}</p>
+    </div>
+    <div class="container" data-aos="fade-up">
+        <div class="row gy-4 justify-content-center">
+            {% for s in specialites %}
+                <div class="col-md-6 col-lg-4">
+                    <a href="{{ path('app_annuaire', {specialite: s.id}) }}" class="carte-specialite">
+                        <img src="{{ asset(img ~ (photos[s.nom] ?? 'consultation-3') ~ '.webp') }}" alt="" loading="lazy">
+                        <span class="texte">
+                            <strong>{{ s.nom|trans }}</strong>
+                            <span>{{ 'Voir les cabinets de cette spécialité'|trans }} <i class="bi bi-arrow-right"></i></span>
+                        </span>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ---------- Comment ça marche ---------- #}
+<section id="etapes" class="featured-departments section light-background">
+    <div class="container" data-aos="fade-up">
+        <div class="spotlight-panel mb-0">
+            <div class="row g-0">
+                <div class="col-lg-6">
+                    <div class="spotlight-body">
+                        <div class="spotlight-meta"><span class="badge-pill"><span class="pulse-dot"></span> {{ 'Comment ça marche'|trans }}</span></div>
+                        <h2 class="spotlight-title">{{ 'Votre rendez-vous en 3 étapes'|trans }}</h2>
+                        <ul class="checklist">
+                            <li><i class="bi bi-search"></i><div>
+                                <span class="check-title">{{ 'Choisissez votre cabinet'|trans }}</span>
+                                <span class="check-sub">{{ 'Filtrez l\'annuaire par spécialité et par ville.'|trans }}</span>
+                            </div></li>
+                            <li><i class="bi bi-calendar-check"></i><div>
+                                <span class="check-title">{{ 'Choisissez un médecin et un créneau'|trans }}</span>
+                                <span class="check-sub">{{ 'Seuls les créneaux réellement libres vous sont proposés.'|trans }}</span>
+                            </div></li>
+                            <li><i class="bi bi-check2-circle"></i><div>
+                                <span class="check-title">{{ 'Recevez la confirmation'|trans }}</span>
+                                <span class="check-sub">{{ 'Le cabinet confirme votre demande et vous suivez son statut dans votre espace.'|trans }}</span>
+                            </div></li>
+                        </ul>
+                        <div class="spotlight-actions">
+                            <a href="{{ path('app_annuaire') }}" class="btn-shadcn primary">{{ 'Trouver un cabinet'|trans }}</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="spotlight-visual"><img src="{{ asset(img ~ 'consultation-3.webp') }}" alt="" loading="lazy"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ---------- Photos défilantes ---------- #}
+<section id="photos" class="section">
+    <div class="container section-title" data-aos="fade-up">
+        <h2>{{ 'Des soins pour toute la famille'|trans }}</h2>
+        <p>{{ 'Photos d\'illustration'|trans }}</p>
+    </div>
+    <div class="container" data-aos="fade-up">
+        <div class="carrousel-photos swiper init-swiper">
+            <script type="application/json" class="swiper-config">
+                {
+                    "loop": true, "speed": 700, "spaceBetween": 20, "slidesPerView": 1.2,
+                    "autoplay": {"delay": 2500, "disableOnInteraction": false, "pauseOnMouseEnter": true},
+                    "pagination": {"el": ".swiper-pagination", "type": "bullets", "clickable": true},
+                    "breakpoints": {"768": {"slidesPerView": 2}, "1200": {"slidesPerView": 3}}
+                }
+            </script>
+            <div class="swiper-wrapper">
+                {% for photo, legende in {
+                    'cardiology-2': 'Mesure de la tension',
+                    'pediatrics-2': 'Consultation pour enfant',
+                    'orthopedics-4': 'Lecture d\'une radio',
+                    'consultation-3': 'Consultation en famille',
+                    'laboratory-3': 'Analyses en laboratoire',
+                    'neurology-3': 'Imagerie du cerveau',
+                    'consultation-4': 'Entretien avec un médecin',
+                    'oncology-2': 'Suivi d\'une patiente'
+                } %}
+                    <figure class="swiper-slide">
+                        <img src="{{ asset(img ~ photo ~ '.webp') }}" alt="{{ legende|trans }}">
+                        <figcaption>{{ legende|trans }}</figcaption>
+                    </figure>
+                {% endfor %}
+            </div>
+            <div class="swiper-pagination"></div>
+        </div>
+    </div>
+</section>
+
+{# ---------- Cabinets ---------- #}
+<section id="cabinets" class="section light-background">
+    <div class="container section-title" data-aos="fade-up">
+        <h2>{{ 'Nos cabinets'|trans }}</h2>
+        <p>{{ 'Des cabinets validés par la plateforme'|trans }}</p>
+    </div>
+    <div class="container" data-aos="fade-up">
+        <div class="row gy-4 justify-content-center">
+            {% for cabinet in cabinets|slice(0, 6) %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm carte-cabinet">
+                        <div class="card-body p-4">
+                            <span class="icone"><i class="bi bi-hospital"></i></span>
+                            <h3 class="h5 mt-3">{{ cabinet.nom }}</h3>
+                            <p class="mb-1"><i class="bi bi-heart-pulse"></i> {{ cabinet.specialite.nom|trans }}</p>
+                            <p><i class="bi bi-geo-alt"></i> {{ cabinet.ville }}</p>
+                            <a href="{{ path('app_cabinet_public', {slug: cabinet.slug}) }}" class="btn btn-outline-primary">{{ 'Voir le cabinet'|trans }}</a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-center">{{ 'Aucun cabinet n\'est disponible pour le moment.'|trans }}</p>
+            {% endfor %}
+        </div>
+        {% if cabinets|length > 6 %}
+            <p class="text-center mt-4 mb-0"><a href="{{ path('app_annuaire') }}" class="btn btn-primary">{{ 'Voir les cabinets'|trans }}</a></p>
+        {% endif %}
+    </div>
+</section>
+
+{# ---------- Questions fréquentes ---------- #}
+<section id="questions" class="section">
+    <div class="container section-title" data-aos="fade-up">
+        <h2>{{ 'Questions fréquentes'|trans }}</h2>
+        <p>{{ 'Tout savoir avant de réserver'|trans }}</p>
+    </div>
+    <div class="container" data-aos="fade-up">
+        <div class="accordion mx-auto questions" id="liste-questions">
+            {% for question, reponse in {
+                'Faut-il un compte pour prendre rendez-vous ?': 'Oui. Un seul compte patient suffit pour réserver dans tous les cabinets de la plateforme.',
+                'Puis-je annuler un rendez-vous ?': 'Oui, depuis votre espace patient, jusqu\'à 24 heures avant le rendez-vous.',
+                'Combien de temps à l\'avance puis-je réserver ?': 'Vous pouvez réserver un créneau de 30 minutes jusqu\'à 90 jours à l\'avance.',
+                'Mon rendez-vous est-il confirmé tout de suite ?': 'Non. Il est d\'abord « En attente », puis le cabinet le confirme. Son statut est visible dans votre espace.'
+            } %}
+                <div class="accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button {{ loop.first ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#question-{{ loop.index }}" aria-expanded="{{ loop.first ? 'true' : 'false' }}" aria-controls="question-{{ loop.index }}">
+                            {{ question|trans }}
+                        </button>
+                    </h3>
+                    <div id="question-{{ loop.index }}" class="accordion-collapse collapse {{ loop.first ? 'show' }}" data-bs-parent="#liste-questions">
+                        <div class="accordion-body">{{ reponse|trans }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{# ---------- Appel à l'action ---------- #}
+<section class="section appel dark-background" style="background-image: url('{{ asset(img ~ 'facilities-3.webp') }}');">
+    <div class="container text-center">
+        <h2>{{ 'Prêt à prendre rendez-vous ?'|trans }}</h2>
+        {% if app.user %}
+            <p>{{ 'Votre prochain rendez-vous est à quelques clics.'|trans }}</p>
+            <a href="{{ path('app_annuaire') }}" class="btn btn-primary btn-lg">{{ 'Trouver un cabinet'|trans }}</a>
+        {% else %}
+            <p>{{ 'Créez votre compte patient et réservez votre premier créneau dès maintenant.'|trans }}</p>
+            <a href="{{ path('app_register') }}" class="btn btn-primary btn-lg">{{ 'Créer un compte patient'|trans }}</a>
+        {% endif %}
+    </div>
+</section>
 {% endblock %}

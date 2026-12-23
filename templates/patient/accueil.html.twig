@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Mon espace patient'|trans }}{% endblock %}
+
+{% block body %}
+<div class="page-title light-background">
+    <div class="title-wrapper">
+        <h1>{{ 'Bonjour %prenom%'|trans({'%prenom%': patient.prenom}) }}</h1>
+        <p>{{ 'Bienvenue dans votre espace patient.'|trans }}</p>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type }}" role="alert">{{ message|trans }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a href="{{ path('app_annuaire') }}" class="btn btn-primary">
+                <i class="bi bi-calendar-plus"></i> {{ 'Prendre rendez-vous'|trans }}
+            </a>
+            <a href="{{ path('app_profil') }}" class="btn btn-outline-primary">
+                <i class="bi bi-person-circle"></i> {{ 'Mon profil'|trans }}
+            </a>
+            <a href="{{ path('app_logout') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-box-arrow-right"></i> {{ 'Se déconnecter'|trans }}
+            </a>
+        </div>
+
+        <h2 class="h4 mb-3">{{ 'Mes rendez-vous'|trans }}</h2>
+
+        {% if rendez_vous is empty %}
+            <div class="alert alert-info">
+                {{ 'Vous n\'avez encore aucun rendez-vous.'|trans }}
+                <a href="{{ path('app_annuaire') }}">{{ 'Trouver un cabinet'|trans }}</a>
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>{{ 'Date'|trans }}</th>
+                            <th>{{ 'Heure'|trans }}</th>
+                            <th>{{ 'Médecin'|trans }}</th>
+                            <th>{{ 'Cabinet'|trans }}</th>
+                            <th>{{ 'Statut'|trans }}</th>
+                            <th class="text-end">{{ 'Action'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set couleurs = {
+                            'EN_ATTENTE': 'warning',
+                            'CONFIRME': 'success',
+                            'ANNULE': 'secondary',
+                            'TERMINE': 'info'
+                        } %}
+                        {% for rdv in rendez_vous %}
+                            <tr>
+                                <td>{{ rdv.dateHeureDebut|date('d/m/Y') }}</td>
+                                <td>{{ rdv.dateHeureDebut|date('H:i') }}</td>
+                                <td>{{ rdv.medecin.nomComplet }}</td>
+                                <td>{{ rdv.cabinet.nom }}</td>
+                                <td>
+                                    <span class="badge text-bg-{{ couleurs[rdv.statut.value] }}">
+                                        {{ rdv.statut.libelle|trans }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    {% if is_granted('RDV_CANCEL', rdv) %}
+                                        <form method="post" action="{{ path('app_patient_rdv_annuler', {id: rdv.id}) }}" class="d-inline"
+                                              data-turbo="false" onsubmit="return confirm('{{ 'Annuler ce rendez-vous ?'|trans|e('js') }}');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ rdv.id) }}">
+                                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle"></i> {{ 'Annuler'|trans }}</button>
+                                        </form>
+                                    {% elseif rdv.estActif %}
+                                        <span class="small text-muted">{{ 'Annulation impossible à moins de 24 h'|trans }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

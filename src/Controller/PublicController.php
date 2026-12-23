@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\CabinetRepository;
+use App\Repository\MedecinRepository;
 use App\Repository\SpecialiteRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -12,9 +13,16 @@ use Symfony\Component\Routing\Attribute\Route;
 class PublicController extends AbstractController
 {
     #[Route('/', name: 'app_accueil', methods: ['GET'])]
-    public function accueil(): Response
+    public function accueil(CabinetRepository $cabinets, SpecialiteRepository $specialites, MedecinRepository $medecins): Response
     {
-        return $this->render('plateforme/accueil.html.twig');
+        $visibles = $cabinets->findVisibles();
+
+        return $this->render('plateforme/accueil.html.twig', [
+            'cabinets' => $visibles,
+            'specialites' => $specialites->findBy(['actif' => true], ['nom' => 'ASC']),
+            // vrais chiffres : uniquement les médecins des cabinets visibles
+            'nb_medecins' => [] === $visibles ? 0 : $medecins->count(['cabinet' => $visibles]),
+        ]);
     }
 
     #[Route('/cabinets', name: 'app_annuaire', methods: ['GET'])]

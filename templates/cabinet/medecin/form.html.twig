@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}{{ titre|trans }}{% endblock %}
+
+{% block stylesheets %}
+<style>
+    /* cercle de recadrage, comme une photo de profil */
+    .zone-recadrage { max-width: 360px; height: 360px; margin: 0 auto; }
+    .zone-recadrage img { display: block; max-width: 100%; }
+    .zone-recadrage .cropper-view-box,
+    .zone-recadrage .cropper-face { border-radius: 50%; }
+    .zone-recadrage .cropper-view-box { outline: 2px solid #fff; box-shadow: 0 0 0 1px #0d6efd; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page-title light-background">
+    <div class="title-wrapper">
+        <h1>{{ titre|trans }}</h1>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        {% include 'cabinet/_menu.html.twig' with {actif: 'medecins'} %}
+
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4" data-controller="photo-cropper">
+                        {% if medecin.photo %}
+                            <div class="text-center mb-3">
+                                <img src="{{ asset('uploads/medecins/' ~ medecin.photo) }}" alt="{{ 'Photo actuelle'|trans }}"
+                                     class="rounded-circle" width="96" height="96" style="object-fit: cover;">
+                            </div>
+                        {% endif %}
+
+                        {{ form_start(form, {attr: {'data-turbo': 'false', novalidate: 'novalidate', 'data-action': 'submit->photo-cropper#envoyer'}}) }}
+                            <div class="row">
+                                <div class="col-md-6">{{ form_row(form.prenom) }}</div>
+                                <div class="col-md-6">{{ form_row(form.nom) }}</div>
+                            </div>
+                            {{ form_row(form.email) }}
+                            {{ form_row(form.biographie) }}
+                            {{ form_row(form.photoFichier) }}
+
+                            {# zone de recadrage : apparaît quand une photo est choisie #}
+                            <div class="mb-3 d-none text-center" data-photo-cropper-target="zone">
+                                <div class="zone-recadrage">
+                                    <img data-photo-cropper-target="image" alt="{{ 'Aperçu de la photo'|trans }}">
+                                </div>
+                                <p class="small text-muted mt-2 mb-1">{{ 'Déplacez la photo et zoomez pour la placer dans le cercle.'|trans }}</p>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="photo-cropper#zoomer" data-photo-cropper-pas-param="0.1">
+                                    <i class="bi bi-zoom-in"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="photo-cropper#zoomer" data-photo-cropper-pas-param="-0.1">
+                                    <i class="bi bi-zoom-out"></i>
+                                </button>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> {{ 'Enregistrer'|trans }}</button>
+                                <a href="{{ path('app_cabinet_medecin_index') }}" class="btn btn-outline-secondary">{{ 'Annuler'|trans }}</a>
+                            </div>
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,5 +1,9 @@
 framework:
-    default_locale: en
+    # Le français est la langue d'origine : les textes français servent de clés de traduction.
+    # Un texte sans traduction s'affiche donc simplement en français.
+    default_locale: fr
+    enabled_locales: ['fr', 'en', 'ar']
     translator:
         default_path: '%kernel.project_dir%/translations'
+        fallbacks: ['fr']
         providers:

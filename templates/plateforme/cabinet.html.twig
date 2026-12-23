@@ -6,7 +6,7 @@
 <div class="page-title light-background">
     <div class="title-wrapper">
         <h1>{{ cabinet.nom }}</h1>
-        <p>{{ cabinet.specialite.nom }}</p>
+        <p>{{ cabinet.specialite.nom|trans }}</p>
     </div>
 </div>
 
@@ -14,9 +14,18 @@
     <div class="container">
         {% if cabinet.description %}<p>{{ cabinet.description }}</p>{% endif %}
         <p><i class="bi bi-geo-alt"></i> {{ cabinet.adresse }}, {{ cabinet.ville }}</p>
-        <p><i class="bi bi-telephone"></i> {{ cabinet.telephone }}</p>
+        <p><i class="bi bi-telephone"></i> <span dir="ltr">{{ cabinet.telephone }}</span></p>
         <p><i class="bi bi-envelope"></i> {{ cabinet.email }}</p>
-        <a href="{{ path('app_annuaire') }}">Retour à l’annuaire</a>
+        {# Binôme A : lien vers la prise de rendez-vous (visiteur ou patient) #}
+        {% if not app.user or is_granted('ROLE_PATIENT') %}
+            <a href="{{ path('app_reservation_cabinet', {slug: cabinet.slug}) }}" class="btn btn-primary my-3">
+                <i class="bi bi-calendar-check"></i> {{ 'Prendre rendez-vous'|trans }}
+            </a>
+            {% if not app.user %}
+                <p class="small text-muted">{{ 'Vous devrez vous connecter ou créer un compte patient.'|trans }}</p>
+            {% endif %}
+        {% endif %}
+        <p><a href="{{ path('app_annuaire') }}">{{ 'Retour à l’annuaire'|trans }}</a></p>
     </div>
 </section>
 {% endblock %}

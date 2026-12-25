@@ -27,6 +27,13 @@ doctrine:
         controller_resolver:
             auto_mapping: false
 
+        # Filtre multi-tenant : ajouté automatiquement par CabinetFilterListener
+        # quand un gérant (ROLE_CABINET) est connecté.
+        filters:
+            cabinet:
+                class: App\Doctrine\CabinetFilter
+                enabled: false
+
 when@test:
     doctrine:
         dbal:

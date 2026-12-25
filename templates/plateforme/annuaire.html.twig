@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Annuaire des cabinets{% endblock %}
+{% block title %}{{ 'Annuaire des cabinets'|trans }}{% endblock %}
 
 {% block body %}
 <div class="page-title light-background">
     <div class="title-wrapper">
-        <h1>Annuaire des cabinets</h1>
+        <h1>{{ 'Annuaire des cabinets'|trans }}</h1>
     </div>
 </div>
 
@@ -13,17 +13,17 @@
     <div class="container">
         <form method="get" action="{{ path('app_annuaire') }}" class="row g-3 mb-4">
             <div class="col-md-5">
-                <select name="specialite" class="form-select" aria-label="Spécialité">
-                    <option value="">Toutes les spécialités</option>
+                <select name="specialite" class="form-select" aria-label="{{ 'Spécialité'|trans }}">
+                    <option value="">{{ 'Toutes les spécialités'|trans }}</option>
                     {% for s in specialites %}
-                        <option value="{{ s.id }}" {{ s.id == specialite ? 'selected' }}>{{ s.nom }}</option>
+                        <option value="{{ s.id }}" {{ s.id == specialite ? 'selected' }}>{{ s.nom|trans }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="col-md-5">
-                <input type="text" name="ville" value="{{ ville }}" class="form-control" placeholder="Ville" aria-label="Ville">
+                <input type="text" name="ville" value="{{ ville }}" class="form-control" placeholder="{{ 'Ville'|trans }}" aria-label="{{ 'Ville'|trans }}">
             </div>
-            <div class="col-md-2"><button class="btn btn-primary w-100">Filtrer</button></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">{{ 'Filtrer'|trans }}</button></div>
         </form>
 
         <div class="row gy-4">
@@ -32,14 +32,14 @@
                     <div class="card h-100 shadow-sm">
                         <div class="card-body">
                             <h3 class="h5">{{ cabinet.nom }}</h3>
-                            <p class="mb-1"><i class="bi bi-heart-pulse"></i> {{ cabinet.specialite.nom }}</p>
+                            <p class="mb-1"><i class="bi bi-heart-pulse"></i> {{ cabinet.specialite.nom|trans }}</p>
                             <p><i class="bi bi-geo-alt"></i> {{ cabinet.ville }}</p>
-                            <a href="{{ path('app_cabinet_public', {slug: cabinet.slug}) }}" class="btn btn-outline-primary">Voir le cabinet</a>
+                            <a href="{{ path('app_cabinet_public', {slug: cabinet.slug}) }}" class="btn btn-outline-primary">{{ 'Voir le cabinet'|trans }}</a>
                         </div>
                     </div>
                 </div>
             {% else %}
-                <p>Aucun cabinet ne correspond à votre recherche.</p>
+                <p>{{ 'Aucun cabinet ne correspond à votre recherche.'|trans }}</p>
             {% endfor %}
         </div>
     </div>

@@ -25,4 +25,17 @@ return [
     '@hotwired/turbo' => [
         'version' => '8.0.23',
     ],
+    'cropperjs' => [
+        'version' => '1.6.2',
+    ],
+    'cropperjs/dist/cropper.min.css' => [
+        'version' => '1.6.2',
+        'type' => 'css',
+    ],
+    'chart.js/auto' => [
+        'version' => '4.6.3',
+    ],
+    '@kurkle/color' => [
+        'version' => '0.6.6',
+    ],
 ];

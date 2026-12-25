@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% form_theme profilForm 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}{{ 'Mon profil'|trans }}{% endblock %}
+
+{% block body %}
+<div class="page-title light-background">
+    <div class="title-wrapper">
+        <h1>{{ 'Mon profil'|trans }}</h1>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ type }}" role="alert">{{ message|trans }}</div>
+                    {% endfor %}
+                {% endfor %}
+
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <p class="mb-3">
+                            <strong>{{ 'Email :'|trans }}</strong> {{ app.user.email }}
+                            <span class="badge text-bg-success ms-1">{{ 'vérifié'|trans }}</span>
+                        </p>
+
+                        {{ form_start(profilForm, {attr: {'data-turbo': 'false', novalidate: 'novalidate'}}) }}
+                            <div class="row">
+                                <div class="col-md-6">{{ form_row(profilForm.prenom) }}</div>
+                                <div class="col-md-6">{{ form_row(profilForm.nom) }}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">{{ form_row(profilForm.telephone) }}</div>
+                                <div class="col-md-6">{{ form_row(profilForm.dateNaissance) }}</div>
+                            </div>
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-check-lg"></i> {{ 'Enregistrer'|trans }}
+                            </button>
+                        {{ form_end(profilForm) }}
+
+                        <hr>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{{ path('app_profil_mot_de_passe') }}" class="btn btn-outline-primary">
+                                <i class="bi bi-shield-lock"></i> {{ 'Changer mon mot de passe'|trans }}
+                            </a>
+                            <a href="{{ path('app_apres_connexion') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> {{ 'Retour à mon espace'|trans }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

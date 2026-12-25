@@ -1,0 +1,193 @@
+/*
+ * Mode sombre et affichage de droite à gauche (arabe).
+ * Chargé après le thème MediCare : on redéfinit ses variables sans modifier main.css.
+ */
+
+/* ---------- Boutons langue et thème ---------- */
+.preferences {
+    gap: 4px;
+    margin-inline-start: 15px;
+}
+
+.btn-preference {
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    padding: 8px 10px;
+    line-height: 1;
+    font-size: 14px;
+    color: var(--nav-color);
+}
+
+.btn-preference:hover,
+.btn-preference:focus-visible {
+    color: var(--nav-hover-color);
+    background: color-mix(in srgb, var(--accent-color), transparent 90%);
+}
+
+.icone-clair,
+[data-bs-theme="dark"] .icone-sombre {
+    display: none;
+}
+
+[data-bs-theme="dark"] .icone-clair {
+    display: inline;
+}
+
+@media (min-width: 1200px) {
+    /* à 1200 px pile, le thème applique encore l'ordre mobile : on remet l'ordre normal */
+    .header .logo,
+    .header .navmenu,
+    .header .btn-getstarted {
+        order: 0;
+    }
+
+    /* menu au centre, bouton + langue + thème groupés à la fin */
+    .header .navmenu,
+    .header .btn-getstarted,
+    [dir="rtl"] .header .btn-getstarted {
+        margin-inline-start: auto;
+    }
+}
+
+@media (max-width: 1199px) {
+    .preferences {
+        order: 2;
+        margin-inline: 0 6px;
+    }
+}
+
+/* petit écran : la place va au logo, à la langue et au thème (le lien Cabinets est dans le menu) */
+@media (max-width: 575px) {
+    .header .btn-getstarted {
+        display: none;
+    }
+}
+
+/* ---------- Mode sombre ---------- */
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+
+    /* variables du thème MediCare */
+    --background-color: #0f1a2b;
+    --default-color: #d3dbe6;
+    --heading-color: #f1f5f9;
+    --accent-color: #38bdf8;
+    --surface-color: #18263b;
+    --contrast-color: #0f1a2b;
+    --nav-color: #d3dbe6;
+    --nav-hover-color: #38bdf8;
+    --nav-mobile-background-color: #18263b;
+    --nav-dropdown-background-color: #18263b;
+    --nav-dropdown-color: #d3dbe6;
+    --nav-dropdown-hover-color: #38bdf8;
+
+    /* variables de Bootstrap (cartes, formulaires, tableaux...) */
+    --bs-body-bg: #18263b;
+    --bs-body-color: #d3dbe6;
+    --bs-body-color-rgb: 211, 219, 230;
+    --bs-secondary-color: #a3b1c4;
+    --bs-secondary-color-rgb: 163, 177, 196;
+    --bs-border-color: #334359;
+    --bs-border-color-translucent: #334359;
+}
+
+[data-bs-theme="dark"] .light-background {
+    --background-color: #142136;
+    --surface-color: #18263b;
+}
+
+[data-bs-theme="dark"] .dark-background {
+    --background-color: #0a1322;
+    --contrast-color: #0f1a2b;
+}
+
+/* le tableau suit le fond de la page */
+[data-bs-theme="dark"] .table {
+    --bs-table-bg: transparent;
+}
+
+/* bleus et gris de Bootstrap éclaircis pour rester lisibles sur fond sombre */
+[data-bs-theme="dark"] .btn-outline-primary {
+    --bs-btn-color: #7db4ff;
+    --bs-btn-border-color: #7db4ff;
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+    --bs-btn-color: #b4c0d0;
+    --bs-btn-border-color: #64748b;
+}
+
+[data-bs-theme="dark"] .btn-outline-danger {
+    --bs-btn-color: #ff8a95;
+    --bs-btn-border-color: #ff8a95;
+}
+
+[data-bs-theme="dark"] .text-success {
+    color: #4ade80 !important;
+}
+
+/* ---------- Arabe : droite à gauche ---------- */
+/* Bootstrap est déjà inversé (bootstrap.rtl.min.css) ; ici, seulement les parties de MediCare */
+[dir="rtl"] {
+    --default-font: "Cairo", "Roboto", system-ui, sans-serif;
+    --heading-font: "Cairo", "Inter", sans-serif;
+    --nav-font: "Cairo", "Inter", sans-serif;
+}
+
+[dir="rtl"] .header .logo i {
+    margin-right: 0;
+    margin-left: 8px;
+}
+
+[dir="rtl"] .scroll-top {
+    right: auto;
+    left: 15px;
+}
+
+[dir="rtl"] .footer h4::after {
+    left: auto;
+    right: 0;
+}
+
+/* les flèches et les icônes de connexion / déconnexion changent de sens */
+[dir="rtl"] .bi-arrow-left::before,
+[dir="rtl"] .bi-box-arrow-right::before,
+[dir="rtl"] .bi-box-arrow-in-right::before {
+    transform: scaleX(-1);
+}
+
+/* emails, téléphones et mots de passe s'écrivent toujours de gauche à droite */
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="password"] {
+    direction: ltr;
+    text-align: right;
+}
+
+/* l'outil de recadrage calcule ses positions depuis la gauche */
+[dir="rtl"] .zone-recadrage {
+    direction: ltr;
+}
+
+@media (min-width: 1200px) {
+    [dir="rtl"] .navmenu li:last-child a {
+        padding-right: 15px;
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 1199px) {
+    [dir="rtl"] .header .header-container {
+        padding: 10px 15px 10px 5px;
+    }
+
+    [dir="rtl"] .header .btn-getstarted {
+        margin: 0 0 0 10px;
+    }
+
+    [dir="rtl"] .mobile-nav-toggle {
+        margin-right: 0;
+        margin-left: 10px;
+    }
+}

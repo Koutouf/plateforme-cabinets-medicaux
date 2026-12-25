@@ -24,3 +24,5 @@
 *.pem
 *.key
 ###< uploads et cles ###
+
+/uploads/

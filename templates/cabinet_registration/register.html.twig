@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription Cabinet{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4">Inscrire votre cabinet médical</h2>
+
+                    {% for label, messages in app.flashes %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ label == 'error' ? 'danger' : 'success' }} alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+
+                    {{ form_start(form) }}
+                        <div class="row g-3">
+                            <div class="col-12"><h5>Compte du gérant</h5></div>
+                            <div class="col-md-6">{{ form_row(form.nomUser) }}</div>
+                            <div class="col-md-6">{{ form_row(form.prenomUser) }}</div>
+                            <div class="col-md-6">{{ form_row(form.email) }}</div>
+                            <div class="col-md-6">{{ form_row(form.password) }}</div>
+
+                            <div class="col-12"><hr><h5 class="mt-3">Informations du cabinet</h5></div>
+                            <div class="col-md-6">{{ form_row(form.nomCabinet) }}</div>
+                            <div class="col-md-6">{{ form_row(form.specialite) }}</div>
+                            <div class="col-md-6">{{ form_row(form.ville) }}</div>
+                            <div class="col-md-6">{{ form_row(form.telephone) }}</div>
+                            <div class="col-12">{{ form_row(form.adresse) }}</div>
+                            <div class="col-md-6">{{ form_row(form.numero_ordre) }}</div>
+
+                            <div class="col-12"><hr><h5 class="mt-3">Documents</h5></div>
+                            <div class="col-md-6">{{ form_row(form.logo) }}</div>
+                            <div class="col-md-6">{{ form_row(form.justificatif) }}</div>
+
+                            <div class="col-12 text-center mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg px-5">S'inscrire</button>
+                            </div>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

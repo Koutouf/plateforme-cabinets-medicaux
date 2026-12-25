@@ -10,7 +10,8 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 
 /**
- * Active le filtre multi-tenant à chaque requête quand un gérant de cabinet est connecté.
+ * Active le filtre multi-tenant à chaque requête dans l'espace /cabinet,
+ * quand un gérant de cabinet est connecté.
  */
 #[AsEventListener(event: 'kernel.request')]
 class CabinetFilterListener
@@ -26,6 +27,12 @@ class CabinetFilterListener
     {
         // On ne traite que les requêtes principales (pas les sous-requêtes)
         if (!$event->isMainRequest()) {
+            return;
+        }
+
+        // Le filtre ne s'applique que dans l'espace du cabinet, pas sur les pages publiques
+        $path = $event->getRequest()->getPathInfo();
+        if ('/cabinet' !== $path && !str_starts_with($path, '/cabinet/')) {
             return;
         }
 

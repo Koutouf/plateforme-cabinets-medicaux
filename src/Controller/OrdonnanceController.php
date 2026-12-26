@@ -15,6 +15,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Repository\DossierMedicalRepository;
+use App\Service\VerificateurAllergies;
+use Symfony\Component\Form\FormError;
 
 #[Route('/cabinet/ordonnances')]
 #[IsGranted('ROLE_CABINET')]
@@ -35,7 +38,7 @@ final class OrdonnanceController extends AbstractController
         ]);
     }
     #[Route('/nouvelle/{id<\d+>}', name: 'app_ordonnance_new', methods: ['GET', 'POST'])]
-    public function new(RendezVous $rdv, Request $request, MedicamentRepository $medicaments, EntityManagerInterface $em): Response
+    public function new(RendezVous $rdv, Request $request, MedicamentRepository $medicaments, EntityManagerInterface $em , DossierMedicalRepository $dossiers, VerificateurAllergies $verificateur): Response
     {
         $cabinet = $this->cabinet();
         if ($rdv->getCabinet() !== $cabinet) {
@@ -53,11 +56,20 @@ final class OrdonnanceController extends AbstractController
         ]);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($ordonnance);
-            $em->flush();
+                if ($form->isSubmitted() && $form->isValid()) {
+            $dossier = $dossiers->findOneBy(['patient' => $rdv->getPatient(), 'cabinet' => $cabinet]);
+            $conflits = $verificateur->conflits($ordonnance, $dossier);
 
-            return $this->redirectToRoute('app_ordonnance_show', ['id' => $ordonnance->getId()], Response::HTTP_SEE_OTHER);
+            if (!$conflits) {
+                $em->persist($ordonnance);
+                $em->flush();
+
+                return $this->redirectToRoute('app_ordonnance_show', ['id' => $ordonnance->getId()], Response::HTTP_SEE_OTHER);
+            }
+
+            foreach ($conflits as $nom) {
+                $form->addError(new FormError("Allergie du patient : $nom est contre-indiqué."));
+            }
         }
 
         return $this->render('ordonnance/new.html.twig', ['form' => $form, 'rdv' => $rdv]);

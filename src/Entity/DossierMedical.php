@@ -26,11 +26,11 @@ class DossierMedical
     #[ORM\Column(type: Types::SIMPLE_ARRAY, nullable: true, enumType: Allergie::class)]
     private ?array $allergies = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[ORM\Column(type: 'encrypted_text', nullable: true)]
     #[Assert\Length(max: 5000)]
     private ?string $antecedentsMedicaux = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[ORM\Column(type: 'encrypted_text', nullable: true)]
     #[Assert\Length(max: 5000)]
     private ?string $traitementsEnCours = null;
 
@@ -44,7 +44,7 @@ class DossierMedical
     #[Assert\LessThan(260)]
     private ?float $taille = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[ORM\Column(type: 'encrypted_text', nullable: true)]
     #[Assert\Length(max: 5000)]
     private ?string $notes = null;
 
@@ -56,7 +56,7 @@ class DossierMedical
     #[ORM\JoinColumn(nullable: false)]
     private ?Cabinet $cabinet = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[ORM\Column(type: 'encrypted_text', nullable: true)]
     #[Assert\Length(max: 5000)]
     private ?string $facteursRisque = null;
 

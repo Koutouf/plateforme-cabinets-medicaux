@@ -23,6 +23,10 @@ use Symfony\Component\Form\FormError;
 #[IsGranted('ROLE_CABINET')]
 final class OrdonnanceController extends AbstractController
 {
+    public function __construct(private \App\Service\AuditMedical $audit)
+    {
+    }
+
     
     #[Route('', name: 'app_ordonnance_index', methods: ['GET'])]
     public function index(\App\Repository\OrdonnanceRepository $ordonnances, \App\Repository\RendezVousRepository $rendezVous): Response
@@ -82,6 +86,7 @@ final class OrdonnanceController extends AbstractController
             throw $this->createNotFoundException();
         }
 
+        $this->audit->tracer('ordonnance', $ordonnance->getId());
         return $this->render('ordonnance/show.html.twig', ['ordonnance' => $ordonnance]);
     }
 

@@ -19,6 +19,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_CABINET')]
 final class DossierMedicalController extends AbstractController
 {
+    public function __construct(private \App\Service\AuditMedical $audit)
+    {
+    }
+
     #[Route('', name: 'app_dossier_index', methods: ['GET'])]
     public function index(DossierMedicalRepository $dossiers): Response
     {
@@ -59,6 +63,7 @@ final class DossierMedicalController extends AbstractController
     public function show(DossierMedical $dossier): Response
     {
         $this->verifier($dossier);
+        $this->audit->tracer('dossier', $dossier->getId());
 
         return $this->render('dossier/show.html.twig', ['dossier' => $dossier]);
     }
@@ -67,6 +72,7 @@ final class DossierMedicalController extends AbstractController
     public function edit(DossierMedical $dossier, Request $request, EntityManagerInterface $em): Response
     {
         $this->verifier($dossier);
+        $this->audit->tracer('dossier', $dossier->getId());
         $form = $this->createForm(DossierMedicalType::class, $dossier);
         $form->handleRequest($request);
 

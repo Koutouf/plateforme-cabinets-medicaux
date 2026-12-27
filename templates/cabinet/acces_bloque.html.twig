@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accès à l’espace cabinet{% endblock %}
+
+{% block body %}
+<section class="section">
+    <div class="container text-center py-5">
+        <i class="bi bi-hourglass-split fs-1"></i>
+        {% if cabinet and cabinet.statut.value == 'EN_ATTENTE' %}
+            <h1 class="h3 mt-3">Votre cabinet est en attente de validation</h1>
+            <p>Un administrateur doit vérifier votre justificatif avant l’ouverture de votre espace.</p>
+        {% elseif cabinet and cabinet.statut.value == 'SUSPENDU' %}
+            <h1 class="h3 mt-3">Votre cabinet est suspendu</h1>
+            <p>Contactez l’administration de la plateforme.</p>
+        {% elseif cabinet and cabinet.statut.value == 'REFUSE' %}
+            <h1 class="h3 mt-3">L’inscription de votre cabinet a été refusée</h1>
+            <p>Contactez l’administration de la plateforme.</p>
+        {% else %}
+            <h1 class="h3 mt-3">Aucun cabinet n’est associé à ce compte</h1>
+        {% endif %}
+        <a href="{{ path('app_accueil') }}" class="btn btn-outline-primary mt-3">Retour à l’accueil</a>
+    </div>
+</section>
+{% endblock %}

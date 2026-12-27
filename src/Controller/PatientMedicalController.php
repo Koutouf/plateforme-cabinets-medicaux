@@ -107,7 +107,7 @@ final class PatientMedicalController extends AbstractController
 
     private function verifier(Ordonnance $ordonnance): void
     {
-        if ($ordonnance->getRendezVous()->getPatient() !== $this->getUser()) {
+        if (!$this->isGranted('ORDONNANCE_VOIR', $ordonnance)) {
             throw $this->createNotFoundException();
         }
     }

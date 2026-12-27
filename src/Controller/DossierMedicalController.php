@@ -97,7 +97,7 @@ final class DossierMedicalController extends AbstractController
 
     private function verifier(DossierMedical $dossier): void
     {
-        if ($dossier->getCabinet() !== $this->cabinet()) {
+        if (!$this->isGranted('DOSSIER_ACCES', $dossier)) {
             throw $this->createNotFoundException();
         }
     }

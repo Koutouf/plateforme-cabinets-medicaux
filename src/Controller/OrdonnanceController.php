@@ -82,7 +82,7 @@ final class OrdonnanceController extends AbstractController
     #[Route('/{id<\d+>}', name: 'app_ordonnance_show', methods: ['GET'])]
     public function show(Ordonnance $ordonnance): Response
     {
-        if ($ordonnance->getCabinet() !== $this->cabinet()) {
+        if (!$this->isGranted('ORDONNANCE_VOIR', $ordonnance)) {
             throw $this->createNotFoundException();
         }
 
@@ -92,7 +92,7 @@ final class OrdonnanceController extends AbstractController
         #[Route('/{id<\d+>}/pdf', name: 'app_ordonnance_pdf', methods: ['GET'])]
     public function pdf(Ordonnance $ordonnance, \Symfony\Component\HttpFoundation\UriSigner $signer): Response
     {
-        if ($ordonnance->getCabinet() !== $this->cabinet()) {
+        if (!$this->isGranted('ORDONNANCE_VOIR', $ordonnance)) {
             throw $this->createNotFoundException();
         }
 
@@ -104,7 +104,7 @@ final class OrdonnanceController extends AbstractController
     #[Route('/{id<\d+>}/telecharger', name: 'app_ordonnance_telecharger', methods: ['GET'])]
     public function telecharger(Ordonnance $ordonnance, Request $request, \Symfony\Component\HttpFoundation\UriSigner $signer, \App\Service\PdfOrdonnanceGenerator $generator): Response
     {
-        if ($ordonnance->getCabinet() !== $this->cabinet()) {
+        if (!$this->isGranted('ORDONNANCE_VOIR', $ordonnance)) {
             throw $this->createNotFoundException();
         }
         if (!$signer->checkRequest($request)) {

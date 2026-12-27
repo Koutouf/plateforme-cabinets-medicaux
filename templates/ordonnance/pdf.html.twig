@@ -10,7 +10,7 @@
 </head>
 <body>
     <h2>{{ ordonnance.cabinet.nom }}</h2>
-    <p>Dr {{ ordonnance.medecin.nomComplet }}<br>{{ ordonnance.cabinet.adresse }}, {{ ordonnance.cabinet.ville }}</p>
+    <p>{{ ordonnance.medecin.nomComplet }}<br>{{ ordonnance.cabinet.adresse }}, {{ ordonnance.cabinet.ville }}</p>
     <p><strong>Patient :</strong> {{ ordonnance.rendezVous.patient.nomComplet }}<br>Le {{ ordonnance.dateEmission|date('d/m/Y') }}</p>
     <table>
         <tr><th>Médicament</th><th>Par jour</th><th>Durée</th><th>Repas</th></tr>

@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+{% block title %}Mon dossier{% endblock %}
+{% block body %}
+<div class="page-title light-background"><div class="title-wrapper"><h1>{{ cabinet.nom }}</h1></div></div>
+<section class="section"><div class="container">
+    {% include 'patient_medical/_menu.html.twig' %}
+    <a class="btn btn-outline-secondary mb-3" href="{{ path('app_patient_dossiers') }}">Retour</a>
+    {% for message in app.flashes('success') %}<div class="alert alert-success">{{ message }}</div>{% endfor %}
+    {{ form_start(form, {attr: {'data-turbo': 'false'}}) }}
+        {{ form_widget(form) }}
+        <button class="btn btn-primary">Enregistrer</button>
+    {{ form_end(form) }}
+</div></section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mes ordonnances{% endblock %}
+{% block body %}
+<div class="page-title light-background"><div class="title-wrapper"><h1>Mes ordonnances</h1></div></div>
+<section class="section"><div class="container">
+    {% include 'patient_medical/_menu.html.twig' %}
+    <ul class="list-group">
+        {% for o in ordonnances %}
+            <li class="list-group-item d-flex justify-content-between">
+                <span>{{ o.cabinet.nom }}, {{ o.dateEmission|date('d/m/Y') }}</span>
+                <span class="ms-auto me-2"><a class="btn btn-sm btn-outline-primary" title="Voir" target="_blank" data-turbo="false" href="{{ path('app_patient_ordonnance_pdf', {id: o.id, voir: 1}) }}"><i class="bi bi-eye"></i></a></span>
+                <a class="btn btn-sm btn-success" data-turbo="false" href="{{ path('app_patient_ordonnance_pdf', {id: o.id}) }}">PDF</a>
+            </li>
+        {% else %}
+            <li class="list-group-item">Aucune ordonnance.</li>
+        {% endfor %}
+    </ul>
+</div></section>
+{% endblock %}

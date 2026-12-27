@@ -8,6 +8,7 @@
     <div class="container">
         {% include 'cabinet/_menu.html.twig' with {actif: 'ordonnances'} %}
 
+        <a class="btn btn-outline-primary mb-3" data-turbo="false" href="{{ path('app_stats_medicales') }}">Statistiques médicales</a>
         <h2 class="h5">Créer depuis un rendez-vous</h2>
         <ul class="list-group mb-4">
             {% for rdv in rendez_vous %}

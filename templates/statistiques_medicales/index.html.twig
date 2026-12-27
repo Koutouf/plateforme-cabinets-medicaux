@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques médicales{% endblock %}
+
+{% block body %}
+<div class="page-title light-background"><div class="title-wrapper"><h1>Statistiques médicales</h1></div></div>
+<section class="section">
+    <div class="container">
+        {% include 'cabinet/_menu.html.twig' with {actif: 'ordonnances'} %}
+        <div class="row gy-4">
+            <div class="col-lg-7">
+                <h2 class="h5">Médicaments les plus prescrits</h2>
+                <canvas id="g-medicaments" data-stats="{{ medicaments|json_encode|e('html_attr') }}"></canvas>
+            </div>
+            <div class="col-lg-5">
+                <h2 class="h5">Répartition des allergies</h2>
+                <canvas id="g-allergies" data-stats="{{ allergies|json_encode|e('html_attr') }}"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block javascripts %}
+<script type="module">
+    import Chart from 'chart.js/auto';
+
+    for (const [id, type] of [['g-medicaments', 'bar'], ['g-allergies', 'doughnut']]) {
+        const canvas = document.getElementById(id);
+        const stats = JSON.parse(canvas.dataset.stats);
+        new Chart(canvas, {
+            type,
+            data: { labels: stats.noms, datasets: [{ label: 'Nombre', data: stats.totaux }] },
+        });
+    }
+</script>
+{% endblock %}

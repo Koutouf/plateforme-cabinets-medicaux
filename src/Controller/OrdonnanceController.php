@@ -89,6 +89,32 @@ final class OrdonnanceController extends AbstractController
         $this->audit->tracer('ordonnance', $ordonnance->getId());
         return $this->render('ordonnance/show.html.twig', ['ordonnance' => $ordonnance]);
     }
+        #[Route('/{id<\d+>}/pdf', name: 'app_ordonnance_pdf', methods: ['GET'])]
+    public function pdf(Ordonnance $ordonnance, \Symfony\Component\HttpFoundation\UriSigner $signer): Response
+    {
+        if ($ordonnance->getCabinet() !== $this->cabinet()) {
+            throw $this->createNotFoundException();
+        }
+
+        $url = $this->generateUrl('app_ordonnance_telecharger', ['id' => $ordonnance->getId()], \Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_URL);
+
+        return $this->redirect($signer->sign($url, new \DateTimeImmutable('+5 minutes')));
+    }
+
+    #[Route('/{id<\d+>}/telecharger', name: 'app_ordonnance_telecharger', methods: ['GET'])]
+    public function telecharger(Ordonnance $ordonnance, Request $request, \Symfony\Component\HttpFoundation\UriSigner $signer, \App\Service\PdfOrdonnanceGenerator $generator): Response
+    {
+        if ($ordonnance->getCabinet() !== $this->cabinet()) {
+            throw $this->createNotFoundException();
+        }
+        if (!$signer->checkRequest($request)) {
+            throw $this->createAccessDeniedException('Lien invalide ou expiré.');
+        }
+
+        $this->audit->tracer('pdf ordonnance', $ordonnance->getId());
+
+        return $this->file($generator->generer($ordonnance), 'ordonnance-'.$ordonnance->getId().'.pdf');
+    }
 
     private function cabinet(): Cabinet
     {
@@ -99,4 +125,5 @@ final class OrdonnanceController extends AbstractController
 
         return $user->getCabinet();
     }
+    
 }

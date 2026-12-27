@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: DejaVu Sans; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #999; padding: 6px; text-align: left; }
+    </style>
+</head>
+<body>
+    <h2>{{ ordonnance.cabinet.nom }}</h2>
+    <p>Dr {{ ordonnance.medecin.nomComplet }}<br>{{ ordonnance.cabinet.adresse }}, {{ ordonnance.cabinet.ville }}</p>
+    <p><strong>Patient :</strong> {{ ordonnance.rendezVous.patient.nomComplet }}<br>Le {{ ordonnance.dateEmission|date('d/m/Y') }}</p>
+    <table>
+        <tr><th>Médicament</th><th>Par jour</th><th>Durée</th><th>Repas</th></tr>
+        {% for ligne in ordonnance.lignes %}
+            <tr>
+                <td>{{ ligne.medicament.designation }}</td>
+                <td>{{ ligne.qteParJour }}</td>
+                <td>{{ ligne.dureeJours }} jours</td>
+                <td>{{ ligne.repas.name == 'AVANT' ? 'Avant' : 'Après' }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+    <p>{{ ordonnance.examensPrescrits }}</p>
+    <p>{{ ordonnance.remarques }}</p>
+    <p style="text-align: right; margin-top: 60px;">Signature et cachet</p>
+</body>
+</html>

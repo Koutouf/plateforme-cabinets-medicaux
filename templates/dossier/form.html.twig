@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block body %}
+<div class="page-title light-background"><div class="title-wrapper"><h1>{{ titre }}</h1></div></div>
+<section class="section">
+    <div class="container">
+        {% include 'cabinet/_menu.html.twig' with {actif: 'dossiers'} %}
+        <a class="btn btn-outline-secondary mb-3" href="{{ path('app_dossier_index') }}"><i class="bi bi-arrow-left"></i> Retour à la liste</a>
+        {{ form_start(form, {attr: {'data-turbo': 'false'}}) }}
+            {{ form_widget(form) }}
+            <button class="btn btn-primary">Enregistrer</button>
+        {{ form_end(form) }}
+    </div>
+</section>
+{% endblock %}

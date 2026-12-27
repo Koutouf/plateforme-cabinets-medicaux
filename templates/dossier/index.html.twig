@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dossiers médicaux{% endblock %}
+
+{% block body %}
+<div class="page-title light-background"><div class="title-wrapper"><h1>Dossiers médicaux</h1></div></div>
+<section class="section">
+    <div class="container">
+        {% include 'cabinet/_menu.html.twig' with {actif: 'dossiers'} %}
+        <a class="btn btn-primary mb-3" href="{{ path('app_dossier_new') }}" data-turbo="false">Nouveau dossier</a>
+        <ul class="list-group">
+            {% for d in dossiers %}
+                <li class="list-group-item"><a href="{{ path('app_dossier_show', {id: d.id}) }}">{{ d.patient.nomComplet }}</a></li>
+            {% else %}
+                <li class="list-group-item">Aucun dossier.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endblock %}

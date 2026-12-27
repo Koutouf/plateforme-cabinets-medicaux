@@ -10,10 +10,10 @@
     {% endfor %}
     <a href="{{ path('app_medicament_new') }}" class="btn btn-primary mb-3">Ajouter</a>
     <table class="table align-middle">
-        <tr><th>Désignation</th><th>Dosage</th><th>Forme</th><th>Actions</th></tr>
+        <tr><th>Image</th><th>Désignation</th><th>Dosage</th><th>Forme</th><th>Actions</th></tr>
         {% for medicament in medicaments %}
             <tr>
-                <td>{{ medicament.designation }}</td>
+                <td>{% if medicament.image %}<img src="{{ asset('uploads/medicaments/' ~ medicament.image) }}" alt="" width="50" height="50" class="rounded">{% else %}<i class="bi bi-capsule"></i>{% endif %}</td><td>{{ medicament.designation }}</td>
                 <td>{{ medicament.dosage }}</td>
                 <td>{{ medicament.forme }}</td>
                 <td>
@@ -23,7 +23,7 @@
                 </td>
             </tr>
         {% else %}
-            <tr><td colspan="4">Aucun médicament.</td></tr>
+            <tr><td colspan="5">Aucun médicament.</td></tr>
         {% endfor %}
     </table>
 </div></section>

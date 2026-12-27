@@ -15,6 +15,9 @@
             <tr>
                 <th>DCI</th>
                 <td>{{ medicament.dci }}</td>
+                {% if medicament.image %}
+                    <img src="{{ asset('uploads/medicaments/' ~ medicament.image) }}" alt="{{ medicament.designation }}" class="img-fluid mb-3" style="max-width: 250px;">
+                {% endif %}
             </tr>
             <tr>
                 <th>Dosage</th>

@@ -19,6 +19,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_CABINET')]
 final class MedicamentController extends AbstractController
 {
+    public function __construct(private \App\Service\ImageMedicament $images)
+    {
+    }
+
     #[Route('', name: 'app_medicament_index', methods: ['GET'])]
     public function index(MedicamentRepository $repository, LigneOrdonnanceRepository $lignes): Response
     {
@@ -36,6 +40,7 @@ final class MedicamentController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $this->images->traiter($form->get('imageFile')->getData(), $medicament);
             $em->persist($medicament);
             $em->flush();
 
@@ -61,6 +66,7 @@ final class MedicamentController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $this->images->traiter($form->get('imageFile')->getData(), $medicament);
             $em->flush();
 
             return $this->redirectToRoute('app_medicament_index', [], Response::HTTP_SEE_OTHER);
@@ -78,6 +84,7 @@ final class MedicamentController extends AbstractController
             if ($lignes->count(['medicament' => $medicament]) > 0) {
                 $this->addFlash('danger', 'Ce médicament figure dans une ordonnance : suppression impossible.');
             } else {
+                $this->images->supprimer($medicament);
                 $em->remove($medicament);
                 $em->flush();
             }

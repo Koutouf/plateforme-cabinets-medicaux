@@ -16,6 +16,7 @@ class MedicamentType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
+
             ->add('designation', TextType::class, ['label' => 'Désignation', 'empty_data' => ''])
             ->add('dci', TextType::class, ['label' => 'DCI', 'required' => false])
             ->add('dosage', TextType::class, ['required' => false])
@@ -28,6 +29,15 @@ class MedicamentType extends AbstractType
                 'multiple' => true,
                 'expanded' => true,
                 'required' => false,
+            ])
+            ->add('imageFile', \Symfony\Component\Form\Extension\Core\Type\FileType::class, [
+                'label' => 'Image (JPG, PNG ou WebP, 2 Mo max)',
+                'mapped' => false,
+                'required' => false,
+                'constraints' => [new \Symfony\Component\Validator\Constraints\Image(
+                    maxSize: '2M',
+                    mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+                )],
             ]);
     }
 

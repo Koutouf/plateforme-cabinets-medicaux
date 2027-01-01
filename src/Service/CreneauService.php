@@ -22,6 +22,7 @@ class CreneauService
     public const HEURE_OUVERTURE = 9;
     public const HEURE_FERMETURE = 17;
     public const DUREE_MINUTES = 30;
+    public const JOURS_MAX = 90; // on peut réserver jusqu'à 3 mois à l'avance
 
     public function __construct(private RendezVousRepository $rendezVousRepository)
     {
@@ -56,6 +57,21 @@ class CreneauService
         }
 
         return false;
+    }
+
+    /** Jour réservable = format AAAA-MM-JJ, entre aujourd'hui et +90 jours (sinon null). */
+    public function lireJour(string $valeur): ?\DateTimeImmutable
+    {
+        $jour = \DateTimeImmutable::createFromFormat('!Y-m-d', $valeur);
+        if (false === $jour || $jour->format('Y-m-d') !== $valeur) {
+            return null;
+        }
+        $aujourdhui = new \DateTimeImmutable('today');
+        if ($jour < $aujourdhui || $jour > $aujourdhui->modify('+'.self::JOURS_MAX.' days')) {
+            return null;
+        }
+
+        return $jour;
     }
 
     public function finDuCreneau(\DateTimeImmutable $debut): \DateTimeImmutable

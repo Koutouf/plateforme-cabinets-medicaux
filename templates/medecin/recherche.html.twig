@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Rechercher un médecin'|trans }}{% endblock %}
+
+{% block body %}
+<div class="page-title light-background">
+    <div class="title-wrapper">
+        <h1>{{ 'Rechercher un médecin'|trans }}</h1>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <form method="get" action="{{ path('app_medecins') }}" class="row g-3 mb-4 align-items-end">
+            <div class="col-md-4">
+                <label for="nom" class="form-label">{{ 'Nom du médecin'|trans }}</label>
+                <input type="search" id="nom" name="nom" value="{{ nom }}" maxlength="100" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label for="specialite" class="form-label">{{ 'Spécialité'|trans }}</label>
+                <select id="specialite" name="specialite" class="form-select">
+                    <option value="">{{ 'Toutes les spécialités'|trans }}</option>
+                    {% for s in specialites %}
+                        <option value="{{ s.id }}" {{ s.id == specialite ? 'selected' }}>{{ s.nom|trans }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="date" class="form-label">{{ 'Disponible le'|trans }}</label>
+                <input type="date" id="date" name="date" value="{{ jour ? jour|date('Y-m-d') }}" class="form-control"
+                       min="{{ aujourdhui|date('Y-m-d') }}" max="{{ jour_max|date('Y-m-d') }}">
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100"><i class="bi bi-search"></i> {{ 'Rechercher'|trans }}</button>
+            </div>
+        </form>
+
+        {% if date_invalide %}
+            <div class="alert alert-warning" role="alert">{{ 'La date doit être comprise entre aujourd\'hui et dans 90 jours.'|trans }}</div>
+        {% elseif jour %}
+            <p class="text-muted">{{ 'Médecins ayant au moins un créneau libre ce jour-là.'|trans }}</p>
+        {% endif %}
+
+        <div class="row gy-4">
+            {% for medecin in medecins %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm text-center carte-medecin">
+                        <div class="card-body">
+                            {% if medecin.photo %}
+                                <img src="{{ asset('uploads/medecins/' ~ medecin.photo) }}" alt="{{ 'Photo de %nom%'|trans({'%nom%': medecin.nomComplet}) }}"
+                                     class="rounded-circle mb-3" width="110" height="110" style="object-fit: cover;">
+                            {% else %}
+                                <i class="bi bi-person-circle text-muted d-block mb-3" style="font-size: 5rem;"></i>
+                            {% endif %}
+                            <h2 class="h5">{{ medecin.nomComplet }}</h2>
+                            <p class="mb-1"><i class="bi bi-heart-pulse"></i> {{ medecin.cabinet.specialite.nom|trans }}</p>
+                            <p><i class="bi bi-geo-alt"></i>
+                                <a href="{{ path('app_cabinet_public', {slug: medecin.cabinet.slug}) }}">{{ medecin.cabinet.nom }}</a>, {{ medecin.cabinet.ville }}
+                            </p>
+                            {# même règle que sur la page du cabinet : visiteur ou patient #}
+                            {% if not app.user or is_granted('ROLE_PATIENT') %}
+                                <a href="{{ path('app_reservation_medecin', {id: medecin.id}) }}" class="btn btn-primary">
+                                    <i class="bi bi-calendar-plus"></i> {{ 'Choisir un créneau'|trans }}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        {{ 'Aucun médecin ne correspond à votre recherche.'|trans }}
+                        <a href="{{ path('app_medecins') }}">{{ 'Voir tous les médecins'|trans }}</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

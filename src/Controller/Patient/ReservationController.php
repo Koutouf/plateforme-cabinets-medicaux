@@ -5,12 +5,12 @@ namespace App\Controller\Patient;
 use App\Entity\Medecin;
 use App\Entity\RendezVous;
 use App\Entity\User;
-use App\Enum\StatutAbonnement;
+use App\Exception\QuotaDepasseException;
 use App\Repository\CabinetRepository;
 use App\Repository\MedecinRepository;
-use App\Repository\RendezVousRepository;
 use App\Security\Voter\RendezVousVoter;
 use App\Service\CreneauService;
+use App\Service\QuotaChecker;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,11 +25,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(User::ROLE_PATIENT)]
 class ReservationController extends AbstractController
 {
-    private const JOURS_MAX = 90; // on peut réserver jusqu'à 3 mois à l'avance
-
     public function __construct(
         private CabinetRepository $cabinetRepository,
         private CreneauService $creneauService,
+        private QuotaChecker $quotaChecker,
     ) {
     }
 
@@ -57,7 +56,7 @@ class ReservationController extends AbstractController
         return $this->render('patient/reservation/creneaux.html.twig', [
             'medecin' => $medecin,
             'aujourdhui' => new \DateTimeImmutable('today'),
-            'jour_max' => new \DateTimeImmutable('today +'.self::JOURS_MAX.' days'),
+            'jour_max' => new \DateTimeImmutable('today +'.CreneauService::JOURS_MAX.' days'),
         ]);
     }
 
@@ -66,7 +65,7 @@ class ReservationController extends AbstractController
     public function creneauxJson(Medecin $medecin, Request $request): JsonResponse
     {
         $this->verifierCabinetVisible($medecin);
-        $jour = $this->lireJour($request->query->getString('jour'));
+        $jour = $this->creneauService->lireJour($request->query->getString('jour'));
         if (null === $jour) {
             return $this->json(['creneaux' => []]);
         }
@@ -85,7 +84,6 @@ class ReservationController extends AbstractController
         Medecin $medecin,
         Request $request,
         EntityManagerInterface $entityManager,
-        RendezVousRepository $rendezVousRepository,
         TranslatorInterface $translator,
     ): Response {
         $this->verifierCabinetVisible($medecin);
@@ -103,15 +101,10 @@ class ReservationController extends AbstractController
             return $retour;
         }
 
-        // quota de rendez-vous par mois du plan (TODO : QuotaChecker du Binôme C)
-        $cabinet = $medecin->getCabinet();
-        $quota = null;
-        foreach ($cabinet->getAbonnements() as $abonnement) {
-            if (StatutAbonnement::ACTIF === $abonnement->getStatut()) {
-                $quota = $abonnement->getPlanAbonnement()?->getNbRdvParMois();
-            }
-        }
-        if (null !== $quota && $rendezVousRepository->countDuCabinetPourMois($cabinet, $debut) >= $quota) {
+        // quota de rendez-vous par mois du plan d'abonnement
+        try {
+            $this->quotaChecker->verifierNouveauRendezVous($medecin->getCabinet(), $debut);
+        } catch (QuotaDepasseException) {
             $this->addFlash('danger', 'Ce cabinet n\'accepte plus de rendez-vous ce mois-ci.');
 
             return $retour;
@@ -173,20 +166,5 @@ class ReservationController extends AbstractController
         if (null === $slug || [] === $this->cabinetRepository->findVisibles(slug: $slug)) {
             throw $this->createNotFoundException();
         }
-    }
-
-    /** Jour valide = format AAAA-MM-JJ, entre aujourd'hui et +90 jours. */
-    private function lireJour(string $valeur): ?\DateTimeImmutable
-    {
-        $jour = \DateTimeImmutable::createFromFormat('!Y-m-d', $valeur);
-        if (false === $jour || $jour->format('Y-m-d') !== $valeur) {
-            return null;
-        }
-        $aujourdhui = new \DateTimeImmutable('today');
-        if ($jour < $aujourdhui || $jour > $aujourdhui->modify('+'.self::JOURS_MAX.' days')) {
-            return null;
-        }
-
-        return $jour;
     }
 }

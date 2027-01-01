@@ -44,9 +44,9 @@
                 {% set route = app.current_route %}
                 <li><a href="{{ path('app_accueil') }}" class="{{ route == 'app_accueil' ? 'active' }}">{{ 'Accueil'|trans }}</a></li>
                 <li><a href="{{ path('app_annuaire') }}" class="{{ route == 'app_annuaire' ? 'active' }}">{{ 'Cabinets'|trans }}</a></li>
+                <li><a href="{{ path('app_medecins') }}" class="{{ route == 'app_medecins' ? 'active' }}">{{ 'Médecins'|trans }}</a></li>
                 <li><a href="{{ path('app_accueil') }}#specialites">{{ 'Spécialités'|trans }}</a></li>
                 <li><a href="{{ path('app_accueil') }}#etapes">{{ 'Comment ça marche'|trans }}</a></li>
-                <li><a href="{{ path('app_accueil') }}#questions">{{ 'Questions'|trans }}</a></li>
                 {% if app.user %}
                     <li><a href="{{ path('app_apres_connexion') }}">{{ 'Mon espace'|trans }}</a></li>
                 {% else %}
@@ -76,6 +76,7 @@
                     <h4>{{ 'Trouver un cabinet'|trans }}</h4>
                     <ul>
                         <li><a href="{{ path('app_annuaire') }}">{{ 'Annuaire des cabinets'|trans }}</a></li>
+                        <li><a href="{{ path('app_medecins') }}">{{ 'Rechercher un médecin'|trans }}</a></li>
                         <li><a href="{{ path('app_accueil') }}#specialites">{{ 'Spécialités'|trans }}</a></li>
                         <li><a href="{{ path('app_accueil') }}#questions">{{ 'Questions fréquentes'|trans }}</a></li>
                     </ul>

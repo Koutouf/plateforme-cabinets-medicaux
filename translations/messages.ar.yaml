@@ -67,6 +67,15 @@
 'Questions': 'أسئلة'
 'Mon espace': 'فضائي'
 
+# Recherche de médecins
+'Rechercher un médecin': 'البحث عن طبيب'
+'Nom du médecin': 'اسم الطبيب'
+'Disponible le': 'متاح يوم'
+'Médecins ayant au moins un créneau libre ce jour-là.': 'يظهر الأطباء الذين لديهم موعد متاح واحد على الأقل في هذا اليوم.'
+'La date doit être comprise entre aujourd''hui et dans 90 jours.': 'يجب أن يكون التاريخ بين اليوم و90 يومًا من الآن.'
+'Aucun médecin ne correspond à votre recherche.': 'لا يوجد طبيب يطابق بحثك.'
+'Voir tous les médecins': 'عرض كل الأطباء'
+
 # Page d'accueil
 'Prise de rendez-vous en ligne': 'حجز المواعيد عبر الإنترنت'
 'Trouvez un cabinet près de chez vous, choisissez un créneau libre et réservez en quelques clics.': 'ابحث عن عيادة قريبة منك، واختر توقيتًا متاحًا، واحجز ببضع نقرات.'

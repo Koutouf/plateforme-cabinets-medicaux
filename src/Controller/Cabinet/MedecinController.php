@@ -2,13 +2,13 @@
 
 namespace App\Controller\Cabinet;
 
-use App\Entity\Cabinet;
 use App\Entity\Medecin;
 use App\Entity\User;
-use App\Enum\StatutAbonnement;
+use App\Exception\QuotaDepasseException;
 use App\Form\MedecinType;
 use App\Repository\MedecinRepository;
 use App\Service\PhotoUploader;
+use App\Service\QuotaChecker;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -27,6 +27,7 @@ class MedecinController extends AbstractController
     public function __construct(
         private EntityManagerInterface $entityManager,
         private PhotoUploader $photoUploader,
+        private QuotaChecker $quotaChecker,
     ) {
     }
 
@@ -35,21 +36,29 @@ class MedecinController extends AbstractController
     {
         $cabinet = $this->cabinetCourant();
 
+        try {
+            $quota = $this->quotaChecker->utilisation($cabinet)['medecinsMax'];
+        } catch (QuotaDepasseException) {
+            $quota = null; // aucun abonnement actif
+        }
+
         return $this->render('cabinet/medecin/index.html.twig', [
             'medecins' => $medecinRepository->findBy(['cabinet' => $cabinet], ['nom' => 'ASC']),
-            'quota' => $this->quotaMedecins($cabinet),
+            'quota' => $quota,
             'nb_medecins' => $medecinRepository->count(['cabinet' => $cabinet]),
         ]);
     }
 
     #[Route('/nouveau', name: 'app_cabinet_medecin_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, MedecinRepository $medecinRepository): Response
+    public function new(Request $request): Response
     {
         $cabinet = $this->cabinetCourant();
 
         // Quota du plan d'abonnement, contrôlé côté serveur
-        $quota = $this->quotaMedecins($cabinet);
-        if (null === $quota || $medecinRepository->count(['cabinet' => $cabinet]) >= $quota) {
+        try {
+            $this->quotaChecker->verifierAjoutMedecin($cabinet);
+        } catch (QuotaDepasseException) {
+            // message du site plutôt que celui de l'exception : il est traduit en anglais et en arabe
             $this->addFlash('danger', 'Quota de médecins atteint pour votre plan d\'abonnement (ou abonnement inactif).');
 
             return $this->redirectToRoute('app_cabinet_medecin_index');
@@ -137,20 +146,5 @@ class MedecinController extends AbstractController
         $ancienne = $medecin->getPhoto();
         $medecin->setPhoto($this->photoUploader->enregistrer($fichier));
         $this->photoUploader->supprimer($ancienne);
-    }
-
-    /**
-     * Nombre max de médecins du plan de l'abonnement ACTIF (null = pas d'abonnement actif).
-     * TODO : remplacer par le QuotaChecker du Binôme C quand il sera fusionné.
-     */
-    private function quotaMedecins(Cabinet $cabinet): ?int
-    {
-        foreach ($cabinet->getAbonnements() as $abonnement) {
-            if (StatutAbonnement::ACTIF === $abonnement->getStatut()) {
-                return $abonnement->getPlanAbonnement()?->getNbMedecinsMax();
-            }
-        }
-
-        return null;
     }
 }

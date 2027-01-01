@@ -67,6 +67,15 @@
 'Questions': 'Questions'
 'Mon espace': 'My area'
 
+# Recherche de médecins
+'Rechercher un médecin': 'Search for a doctor'
+'Nom du médecin': 'Doctor''s name'
+'Disponible le': 'Available on'
+'Médecins ayant au moins un créneau libre ce jour-là.': 'Showing doctors who have at least one free time slot on this day.'
+'La date doit être comprise entre aujourd''hui et dans 90 jours.': 'The date must be between today and 90 days from now.'
+'Aucun médecin ne correspond à votre recherche.': 'No doctor matches your search.'
+'Voir tous les médecins': 'See all doctors'
+
 # Page d'accueil
 'Prise de rendez-vous en ligne': 'Online appointment booking'
 'Trouvez un cabinet près de chez vous, choisissez un créneau libre et réservez en quelques clics.': 'Find a clinic near you, choose a free time slot and book in a few clicks.'

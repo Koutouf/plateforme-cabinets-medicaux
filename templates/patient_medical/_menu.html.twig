@@ -1,0 +1,8 @@
+{% set route = app.request.attributes.get('_route') %}
+<ul class="nav nav-pills mb-4">
+    <li class="nav-item"><a class="nav-link" href="{{ path('app_patient_accueil') }}"><i class="bi bi-calendar-check"></i> Mes rendez-vous</a></li>
+    <li class="nav-item"><a class="nav-link {{ route starts with 'app_patient_dossier' ? 'active' }}" href="{{ path('app_patient_dossiers') }}"><i class="bi bi-folder2-open"></i> Mes dossiers</a></li>
+    <li class="nav-item"><a class="nav-link {{ route == 'app_patient_ordonnances' ? 'active' }}" href="{{ path('app_patient_ordonnances') }}"><i class="bi bi-file-medical"></i> Mes ordonnances</a></li>
+    <li class="nav-item"><a class="nav-link" href="{{ path('app_profil') }}"><i class="bi bi-person-circle"></i> Mon profil</a></li>
+    <li class="nav-item"><a class="nav-link" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right"></i> Déconnexion</a></li>
+</ul>

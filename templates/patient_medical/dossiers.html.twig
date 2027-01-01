@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mes dossiers{% endblock %}
+{% block body %}
+<div class="page-title light-background"><div class="title-wrapper"><h1>Mes dossiers médicaux</h1></div></div>
+<section class="section"><div class="container">
+    {% include 'patient_medical/_menu.html.twig' %}
+    <div class="list-group">
+        {% for c in cabinets %}
+            <a class="list-group-item list-group-item-action" data-turbo="false" href="{{ path('app_patient_dossier', {id: c.id}) }}">{{ c.nom }}</a>
+        {% else %}
+            <p>Prenez d’abord un rendez-vous dans un cabinet.</p>
+        {% endfor %}
+    </div>
+</div></section>
+{% endblock %}

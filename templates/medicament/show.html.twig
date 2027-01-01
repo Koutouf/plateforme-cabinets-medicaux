@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Médicament{% endblock %}
+
+{% block body %}
+<div class="page-title light-background"><div class="title-wrapper"><h1>{{ medicament.designation }}</h1></div></div>
+<section class="section"><div class="container">{% include 'cabinet/_menu.html.twig' with {actif: 'medicaments'} %}
+
+    <table class="table align-middle mb-4">
+        <tbody>
+            <tr>
+                <th>Désignation</th>
+                <td>{{ medicament.designation }}</td>
+            </tr>
+            <tr>
+                <th>DCI</th>
+                <td>{{ medicament.dci }}</td>
+                {% if medicament.image %}
+                    <img src="{{ asset('uploads/medicaments/' ~ medicament.image) }}" alt="{{ medicament.designation }}" class="img-fluid mb-3" style="max-width: 250px;">
+                {% endif %}
+            </tr>
+            <tr>
+                <th>Dosage</th>
+                <td>{{ medicament.dosage }}</td>
+            </tr>
+            <tr>
+                <th>Forme</th>
+                <td>{{ medicament.forme }}</td>
+            </tr>
+            <tr>
+                <th>Description</th>
+                <td>{{ medicament.description }}</td>
+            </tr>
+            <tr>
+                <th>Image</th>
+                <td>{{ medicament.image }}</td>
+            </tr>
+            <tr>
+                <th>Contre-indications</th>
+                <td>{% for a in medicament.contreIndications ?? [] %}{{ a.libelle }}{% if not loop.last %}, {% endif %}{% else %}Aucune{% endfor %}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_medicament_index') }}" class="btn btn-outline-secondary">Retour à la liste</a>
+
+    <a href="{{ path('app_medicament_edit', {'id': medicament.id}) }}" class="btn btn-primary">Modifier</a>
+
+</div></section>
+{% endblock %}

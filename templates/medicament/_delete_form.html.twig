@@ -1,0 +1,4 @@
+<form method="post" class="d-inline" action="{{ path('app_medicament_delete', {'id': medicament.id}) }}" onsubmit="return confirm('Supprimer ce médicament ?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ medicament.id) }}">
+    <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+</form>
